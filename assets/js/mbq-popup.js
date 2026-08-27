@@ -244,6 +244,11 @@ jQuery(document).ready(function($) {
         $('#mbq-post-login-contact').hide().empty();
         $('#mbq-auth-error').hide().empty();
         $('#mbq-login-error').hide().empty();
+
+        // Anti-bot human-time anchor: stamp exactly when the modal opens.
+        window.mbqModalOpenedAt = Date.now();
+        $('#mbq_form_ts').val(String(window.mbqModalOpenedAt));
+
         $modal.show().addClass('mbq-modal-active');
     });
 

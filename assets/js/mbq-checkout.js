@@ -170,9 +170,17 @@ jQuery(document).ready(function($) {
                 showError('Mật khẩu xác nhận không khớp. Vui lòng kiểm tra lại.');
                 return;
             }
-            var zaloPhoneReg = $('#mbq_reg_zalo_phone').val() || '';
-            if (!$.trim(zaloPhoneReg)) {
+            if ((password || '').length < 8) {
+                showError('Mật khẩu phải có ít nhất 8 ký tự.');
+                return;
+            }
+            var zaloPhoneReg = $.trim(($('#mbq_reg_zalo_phone').val() || '').replace(/[\s.\-]/g, ''));
+            if (!zaloPhoneReg) {
                 showError('Vui lòng nhập Số điện thoại Zalo để liên hệ');
+                return;
+            }
+            if (!/^0\d{8,10}$/.test(zaloPhoneReg)) {
+                showError('Số điện thoại Zalo không hợp lệ (VD: 0912345678).');
                 return;
             }
         }
@@ -181,7 +189,9 @@ jQuery(document).ready(function($) {
 
         getFreshNonce(function(nonce) {
             var data = {
-                nonce: nonce
+                nonce: nonce,
+                website: $('#mbq_honeypot').val() || '',
+                form_ts: $('#mbq_form_ts').val() || ''
             };
 
             if (action === 'login') {

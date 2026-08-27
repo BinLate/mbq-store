@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: MuaBanQuyen Store (v2 - WooCommerce Hook)
+ * Plugin Name: MuaBanQuyen Store
  * Plugin URI:  https://muabanquyen.com
  * Description: Tích hợp thanh toán QR Telegram Bot với WooCommerce.
- * Version:     3.0.6
+ * Version:     3.1.0
  * Author:      BinLate
  */
 
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly
 }
 
-define('MBQ_STORE_VERSION', '3.0.6');
+define('MBQ_STORE_VERSION', '3.1.0');
 define('MBQ_STORE_DIR', plugin_dir_path(__FILE__));
 define('MBQ_STORE_URL', plugin_dir_url(__FILE__));
 
@@ -28,6 +28,7 @@ require_once MBQ_STORE_DIR . 'includes/class-mbq-api-client.php';
 require_once MBQ_STORE_DIR . 'includes/class-mbq-email.php';
 require_once MBQ_STORE_DIR . 'includes/class-mbq-product-field.php';
 require_once MBQ_STORE_DIR . 'includes/class-mbq-wc-hooks.php';
+require_once MBQ_STORE_DIR . 'includes/class-mbq-rate-limit.php';
 require_once MBQ_STORE_DIR . 'includes/class-mbq-ajax.php';
 require_once MBQ_STORE_DIR . 'includes/class-mbq-shortcodes.php';
 require_once MBQ_STORE_DIR . 'includes/class-mbq-rest-api.php';
@@ -59,9 +60,12 @@ add_action('plugins_loaded', function() {
 MBQ_Ajax::init();
 new MBQ_Shortcodes();
 
-// Activation hook to auto-create delivery page
-register_activation_hook(__FILE__, 'mbq_store_activate');
-function mbq_store_activate() {
+// Ensure the [mbq_delivery] landing page exists (redirect target after checkout).
+// Runs at most once thanks to the mbq_delivery_page_created flag.
+function mbq_store_ensure_delivery_page() {
+    if (get_option('mbq_delivery_page_created', '') === 'yes') {
+        return;
+    }
     if (!get_page_by_path('nhan-hang')) {
         wp_insert_post([
             'post_title'   => 'Nhận hàng',
@@ -71,19 +75,24 @@ function mbq_store_activate() {
             'post_name'    => 'nhan-hang'
         ]);
     }
+    update_option('mbq_delivery_page_created', 'yes');
 }
 
-// Fallback auto-create on admin page load to avoid needing manual reactivation
+register_activation_hook(__FILE__, 'mbq_store_activate');
+function mbq_store_activate() {
+    mbq_store_ensure_delivery_page();
+    // Custom endpoints ("san-pham-da-mua") require a one-off rewrite flush,
+    // which cannot run inside the activation hook itself.
+    update_option('mbq_flush_rewrite_rules', 'yes');
+}
+
+// One-off permalink flush + delivery-page safety net on admin loads.
 add_action('admin_init', function() {
-    if (!get_page_by_path('nhan-hang')) {
-        wp_insert_post([
-            'post_title'   => 'Nhận hàng',
-            'post_content' => '<!-- wp:shortcode -->[row][col span="12" span__sm="12"][mbq_delivery][/col][/row]<!-- /wp:shortcode -->',
-            'post_status'  => 'publish',
-            'post_type'    => 'page',
-            'post_name'    => 'nhan-hang'
-        ]);
+    if (get_option('mbq_flush_rewrite_rules') === 'yes') {
+        flush_rewrite_rules();
+        delete_option('mbq_flush_rewrite_rules');
     }
+    mbq_store_ensure_delivery_page();
 });
 
 // Enqueue Scripts & Styles
