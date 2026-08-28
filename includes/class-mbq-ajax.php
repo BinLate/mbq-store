@@ -44,8 +44,32 @@ class MBQ_Ajax {
         }
     }
 
+    /**
+     * Honeypot + human-time-trap heuristics shared by public endpoints.
+     */
+    private static function bot_check() {
+        $form_ts  = isset($_POST['form_ts']) ? sanitize_text_field(wp_unslash($_POST['form_ts'])) : '';
+        $honeypot = isset($_POST['website']) ? wp_unslash($_POST['website']) : '';
+        return MBQ_Rate_Limit::looks_like_bot($form_ts, $honeypot);
+    }
+
+    /**
+     * Rate-limit guard; terminates with a JSON error when the bucket is full.
+     */
+    private static function rate_gate($bucket, $max, $window, $message = '') {
+        if (!MBQ_Rate_Limit::hit($bucket, $max, $window)) {
+            wp_send_json_error(['message' => MBQ_Rate_Limit::blocked_message($message)]);
+        }
+    }
+
     public static function handle_login() {
         self::check_nonce();
+
+        if (self::bot_check()) {
+            wp_send_json_error(['message' => 'Yêu cầu không hợp lệ. Vui lòng tải lại trang và thử lại.']);
+        }
+        self::rate_gate('login', 5, 15 * MINUTE_IN_SECONDS);
+
         
         $username = isset($_POST['username']) ? wp_unslash($_POST['username']) : '';
         $password = isset($_POST['password']) ? wp_unslash($_POST['password']) : '';
@@ -106,6 +130,18 @@ class MBQ_Ajax {
 
     public static function handle_register() {
         self::check_nonce();
+
+        if (self::bot_check()) {
+            wp_send_json_error(['message' => 'Yêu cầu không hợp lệ. Vui lòng tải lại trang và thử lại.']);
+        }
+        self::rate_gate('register', 3, HOUR_IN_SECONDS);
+
+        // Respect the site membership setting unless the admin opted out of it.
+        $register_mode = get_option('mbq_allow_popup_register', 'respect_wp');
+        if ('always' !== $register_mode && !get_option('users_can_register')) {
+            wp_send_json_error(['message' => 'Website hiện không cho phép đăng ký tài khoản mới. Vui lòng liên hệ hỗ trợ.']);
+        }
+
         
         $username = isset($_POST['username']) ? sanitize_user(wp_unslash($_POST['username'])) : '';
         $email    = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
@@ -119,6 +155,14 @@ class MBQ_Ajax {
 
         if (empty($zalo_phone)) {
             wp_send_json_error(['message' => 'Số điện thoại Zalo là bắt buộc để liên hệ giao hàng']);
+        }
+
+        if (!preg_match('/^0\d{8,10}$/', preg_replace('/[\s.\-]/', '', $zalo_phone))) {
+            wp_send_json_error(['message' => 'Số điện thoại Zalo không hợp lệ (VD: 0912345678).']);
+        }
+
+        if (strlen($password) < 8) {
+            wp_send_json_error(['message' => 'Mật khẩu phải có ít nhất 8 ký tự.']);
         }
 
         if (username_exists($username)) {
@@ -157,9 +201,21 @@ class MBQ_Ajax {
 
     public static function create_order() {
         self::check_nonce();
+
+        if (self::bot_check()) {
+            wp_send_json_error(['message' => 'Yêu cầu không hợp lệ. Vui lòng tải lại trang và thử lại.']);
+        }
+        self::rate_gate('create_order', 12, HOUR_IN_SECONDS);
+
         
         $bot_product_id = isset($_POST['bot_product_id']) ? intval($_POST['bot_product_id']) : 0;
         $quantity       = isset($_POST['quantity']) ? intval($_POST['quantity']) : 1;
+        if ($quantity < 1) {
+            $quantity = 1;
+        }
+        if ($quantity > 10) {
+            $quantity = 10;
+        }
         $email          = isset($_POST['email']) ? sanitize_email($_POST['email']) : '';
         $name           = isset($_POST['name']) ? sanitize_text_field($_POST['name']) : '';
         $zalo_phone     = isset($_POST['zalo_phone']) ? sanitize_text_field(wp_unslash($_POST['zalo_phone'])) : '';
@@ -264,8 +320,15 @@ class MBQ_Ajax {
 
         $data = $response;
         
-        if ($data['status'] === 'DELIVERED' && !empty($data['delivery_token']) && $email) {
-            MBQ_Email::send_order_delivered($email, '', $data['order_id'], $data['delivery_token']);
+        if ($data['status'] === 'DELIVERED') {
+            // Defense-in-depth: never echo back a delivery token when the
+            // requester did not supply an email address (the backend also
+            // validates the email binding).
+            if (!$email) {
+                unset($data['delivery_token']);
+            } elseif (!empty($data['delivery_token'])) {
+                MBQ_Email::send_order_delivered($email, '', $data['order_id'], $data['delivery_token']);
+            }
         }
 
         wp_send_json_success($data);
@@ -296,15 +359,47 @@ class MBQ_Ajax {
         
         // Rate limit 3 times per hour
         $transient_key = 'mbq_resend_' . md5($email);
-        $attempts = get_transient($transient_key) ?: 0;
+        $attempts = (int) get_transient($transient_key);
         if ($attempts >= 3) {
             wp_send_json_error(['message' => 'Bạn đã gửi lại quá nhiều lần. Vui lòng thử lại sau 1 giờ.']);
         }
         
-        // Call Store API to resend or get latest DELIVERED order for this email
-        // Note: We need a backend endpoint for this or just find it.
-        // For now, assume it's implemented or we return error.
-        wp_send_json_error(['message' => 'Chức năng đang được cập nhật']);
+        // Option A (WP-side): reuse the customer-orders endpoint to locate the
+        // latest DELIVERED order belonging to this email, then re-send the
+        // delivery link email directly from WordPress.
+        $api = new MBQ_API_Client();
+        $response = $api->get_customer_orders([$email]);
+        $orders = (isset($response['orders']) && is_array($response['orders'])) ? $response['orders'] : [];
+
+        $latest_order_id = '';
+        $latest_time = 0;
+        foreach ($orders as $order) {
+            if (!isset($order['status']) || $order['status'] !== 'DELIVERED') {
+                continue;
+            }
+            $time = isset($order['created_at']) ? strtotime((string) $order['created_at']) : 0;
+            if ($time >= $latest_time) {
+                $latest_time   = $time;
+                $latest_order_id = isset($order['order_id']) ? (string) $order['order_id'] : '';
+            }
+        }
+
+        if ('' === $latest_order_id) {
+            wp_send_json_error(['message' => 'Không tìm thấy đơn hàng đã thanh toán nào với email này.']);
+        }
+
+        // Force re-send (bypasses the 24h dedupe transient used for automatic sends).
+        $sent = MBQ_Email::send_order_delivered($email, '', $latest_order_id, '', true);
+        if (!$sent) {
+            wp_send_json_error(['message' => 'Không gửi được email. Vui lòng thử lại sau ít phút.']);
+        }
+
+        set_transient($transient_key, $attempts + 1, HOUR_IN_SECONDS);
+
+        wp_send_json_success([
+            'message'  => sprintf('Đã gửi lại link nhận hàng của đơn #%s tới %s.', $latest_order_id, $email),
+            'order_id' => $latest_order_id,
+        ]);
     }
 
     private static function check_admin_email_nonce() {

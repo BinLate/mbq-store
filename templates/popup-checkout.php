@@ -21,6 +21,10 @@
             <div id="mbq-auth-error" class="mbq-error" style="display:none;" role="alert"></div>
             <div id="mbq-post-login-contact" style="display:none;"></div>
 
+            <!-- Anti-bot: honeypot (phải để trống) + mốc thời gian mở form -->
+            <input type="text" id="mbq_honeypot" name="website" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;">
+            <input type="hidden" name="form_ts" id="mbq_form_ts" value="">
+
             <?php if (!is_user_logged_in()): ?>
                 <div class="mbq-tabs">
                     <button class="mbq-tab-link active" data-tab="mbq-tab-login">Đăng nhập</button>

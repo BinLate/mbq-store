@@ -228,12 +228,13 @@ class MBQ_Email {
         return wp_mail($email, $subject, $body, $headers);
     }
 
-    public static function send_order_delivered($email, $name, $order_id, $delivery_token) {
+    public static function send_order_delivered($email, $name, $order_id, $delivery_token, $force = false) {
         if (get_option('mbq_enable_order_delivered_email', 'yes') !== 'yes') return false;
         if (empty($email)) return false;
 
+        // Dedupe automatic sends only; manual resends pass $force = true.
         $transient_key = '_mbq_delivery_email_sent_' . md5($order_id);
-        if (get_transient($transient_key)) {
+        if (!$force && get_transient($transient_key)) {
             return true;
         }
 
@@ -254,7 +255,7 @@ class MBQ_Email {
         $headers = array('Content-Type: text/html; charset=UTF-8');
         $sent = wp_mail($email, $subject, $body, $headers);
 
-        if ($sent) {
+        if ($sent && !$force) {
             set_transient($transient_key, true, 24 * HOUR_IN_SECONDS);
         }
 

@@ -114,6 +114,7 @@ class MBQ_Settings {
                                 <?php $this->render_field('mbq_bot_username'); ?>
                                 <?php $this->render_field('mbq_facebook_link'); ?>
                                 <?php $this->render_field('mbq_turnstile_site_key'); ?>
+                                <?php $this->render_field('mbq_allow_popup_register'); ?>
                             </div>
                         </section>
 
@@ -262,33 +263,106 @@ class MBQ_Settings {
             case 'mbq_popup_btn_text':
                 $this->popup_btn_text_callback();
                 break;
+            case 'mbq_allow_popup_register':
+                $this->allow_popup_register_callback();
+                break;
         }
         echo '</div>';
     }
 
     public function page_init() {
         $options = [
-            'mbq_api_url',
-            'mbq_api_key',
-            'mbq_bot_username',
-            'mbq_facebook_link',
-            'mbq_turnstile_site_key',
-            'mbq_show_telegram_buy_btn',
-            'mbq_show_facebook_buy_btn',
-            'mbq_enable_order_created_email',
-            'mbq_enable_order_delivered_email',
-            'mbq_popup_enabled',
-            'mbq_popup_delay',
-            'mbq_popup_icon',
-            'mbq_popup_title',
-            'mbq_popup_desc',
-            'mbq_popup_content',
-            'mbq_popup_btn_text',
+            // option name => sanitizer method
+            'mbq_api_url'                      => 'sanitize_api_url',
+            'mbq_api_key'                      => 'sanitize_plain_text',
+            'mbq_bot_username'                 => 'sanitize_bot_username',
+            'mbq_facebook_link'                => 'sanitize_url_field',
+            'mbq_turnstile_site_key'           => 'sanitize_plain_text',
+            'mbq_show_telegram_buy_btn'        => 'sanitize_yes_no',
+            'mbq_show_facebook_buy_btn'        => 'sanitize_yes_no',
+            'mbq_enable_order_created_email'   => 'sanitize_yes_no',
+            'mbq_enable_order_delivered_email' => 'sanitize_yes_no',
+            'mbq_popup_enabled'                => 'sanitize_yes_no',
+            'mbq_popup_delay'                  => 'sanitize_popup_delay',
+            'mbq_popup_icon'                   => 'sanitize_popup_icon',
+            'mbq_popup_title'                  => 'sanitize_plain_text',
+            'mbq_popup_desc'                   => 'sanitize_textarea',
+            'mbq_popup_content'                => 'sanitize_popup_content',
+            'mbq_popup_btn_text'               => 'sanitize_plain_text',
+            'mbq_allow_popup_register'         => 'sanitize_register_mode',
         ];
 
-        foreach ($options as $option) {
-            register_setting('mbq_option_group', $option);
+        foreach ($options as $option => $callback) {
+            register_setting('mbq_option_group', $option, [
+                'sanitize_callback' => [$this, $callback],
+            ]);
         }
+    }
+
+    public function sanitize_api_url($value) {
+        $url = trim((string) $value);
+        if ($url === '') {
+            return '';
+        }
+        return esc_url_raw($url);
+    }
+
+    public function sanitize_url_field($value) {
+        $url = trim((string) $value);
+        if ($url === '') {
+            return '';
+        }
+        return esc_url_raw($url);
+    }
+
+    public function sanitize_plain_text($value) {
+        return sanitize_text_field((string) $value);
+    }
+
+    public function sanitize_textarea($value) {
+        return sanitize_textarea_field((string) $value);
+    }
+
+    public function sanitize_yes_no($value) {
+        return ($value === 'yes') ? 'yes' : 'no';
+    }
+
+    public function sanitize_bot_username($value) {
+        $username = ltrim(sanitize_text_field((string) $value), '@');
+        $username = preg_replace('/[^A-Za-z0-9_]/', '', $username);
+        return substr($username, 0, 64);
+    }
+
+    public function sanitize_popup_delay($value) {
+        $delay = absint($value);
+        return (string) min($delay, 600);
+    }
+
+    public function sanitize_popup_icon($value) {
+        $icon = sanitize_text_field((string) $value);
+        return function_exists('mb_substr') ? mb_substr($icon, 0, 16) : substr($icon, 0, 64);
+    }
+
+    public function sanitize_popup_content($value) {
+        return wp_kses_post((string) $value);
+    }
+
+    public function sanitize_register_mode($value) {
+        return in_array($value, ['respect_wp', 'always'], true) ? $value : 'respect_wp';
+    }
+
+    public function allow_popup_register_callback() {
+        $val = get_option('mbq_allow_popup_register', 'respect_wp');
+        printf(
+            '<label class="mbq-admin__label" for="mbq_allow_popup_register">Đăng ký tài khoản qua popup</label>
+            <select id="mbq_allow_popup_register" name="mbq_allow_popup_register">
+                <option value="respect_wp"%s>Theo cài đặt WordPress (Membership)</option>
+                <option value="always"%s>Luôn cho phép</option>
+            </select>
+            <p class="mbq-admin__hint">Chế độ "Theo cài đặt WordPress": popup chỉ cho phép tạo tài khoản khi site bật <em>Anyone can register</em>. Chọn "Luôn cho phép" nếu muốn khách luôn đăng ký được qua popup.</p>',
+            selected($val, 'respect_wp', false),
+            selected($val, 'always', false)
+        );
     }
 
     public function api_url_callback() {
