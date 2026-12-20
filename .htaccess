@@ -1,0 +1,17 @@
+# BEGIN MBQ private-source protection
+# Public runtime assets stay readable; internal artifacts are never web endpoints.
+Options -Indexes
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule (^|/)(\.[^/]+|docs|plans|tests?|tools|dev-tools|gemini-and-chatgpt|node_modules|backups?|coverage)(/|$) - [F,L,NC]
+</IfModule>
+<FilesMatch "(?i)(^\.|\.(md|markdown|log|sql|sqlite|sqlite3|db|bak|backup|old|orig|rej|patch|diff|zip|tar|tgz|7z|rar|env|ini|yaml|yml|py|pyc|sh|ps1|bat|cmd|toml|map)([-._].*)?$|^(readme|changelog|license|validate-results).*\.txt$|^(composer\.(json|lock)|package(-lock)?\.json|pnpm-lock\.yaml|yarn\.lock)$)">
+<IfModule mod_authz_core.c>
+Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+Order allow,deny
+Deny from all
+</IfModule>
+</FilesMatch>
+# END MBQ private-source protection

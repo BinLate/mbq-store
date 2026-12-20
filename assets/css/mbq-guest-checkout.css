@@ -1,0 +1,104 @@
+﻿/* Checkout form refinement. Impeccable + Unslop by Damir Sokolovsky
+ * (https://heydamir.design/unslop), CC BY 4.0. Existing MBQ brand retained. */
+#mbq-checkout-modal {
+    --mbq-ink: #212c26;
+    --mbq-muted: #3f4b44;
+    --mbq-green: #0f7a47;
+    --mbq-border: #c6d0c9;
+    color: var(--mbq-ink);
+    caret-color: var(--mbq-green);
+}
+
+#mbq-checkout-modal ::selection { background: #dceee3; color: #143c28; }
+#mbq-checkout-modal .mbq-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    background: none;
+    border-bottom: 1px solid #e1e6e3;
+    border-radius: 0;
+    padding: 0;
+    margin: 0 0 20px;
+}
+
+#mbq-checkout-modal .mbq-tab-link {
+    flex: 0 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0 0 -1px;
+    padding: 8px 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--mbq-muted);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: normal;
+}
+
+#mbq-checkout-modal .mbq-tab-link.active {
+    color: #0a5c36;
+    border-bottom-color: var(--mbq-green);
+    font-weight: 600;
+}
+
+#mbq-checkout-modal form { margin: 0; }
+#mbq-checkout-modal .mbq-form-group { margin: 0 0 16px; min-width: 0; }
+#mbq-checkout-modal .mbq-form-group label { margin: 0 0 8px; color: var(--mbq-ink); font-size: 15px; font-weight: 500; }
+#mbq-checkout-modal .mbq-input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--mbq-border);
+    border-radius: 8px;
+    box-shadow: none;
+    background: #fff;
+    color: var(--mbq-ink);
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+#mbq-checkout-modal .mbq-input::placeholder { color: #647069; opacity: 1; }
+#mbq-checkout-modal .mbq-input:focus { border-color: var(--mbq-green); box-shadow: none; }
+#mbq-checkout-modal :is(button, a, input):focus-visible { outline: 2px solid #0a5c36; outline-offset: 3px; }
+#mbq-checkout-modal .mbq-form-actions { margin: 16px 0 0; gap: 12px; }
+#mbq-checkout-modal .mbq-btn-primary { min-height: 48px; margin: 0; padding: 12px 16px; border-radius: 8px; font-weight: 600; line-height: 1.5; }
+#mbq-checkout-modal .mbq-toggle-password { top: 50%; right: 4px; min-height: 44px; min-width: 44px; margin: 0; }
+#mbq-checkout-modal .mbq-contact-heading { margin: 4px 0 12px; padding: 0; background: none; font-weight: 500; color: var(--mbq-muted); }
+#mbq-checkout-modal #mbq-auth-error { font-size: 15px; line-height: 1.5; }
+
+#mbq-tab-guest .mbq-guest-help { margin: 0 0 16px; color: var(--mbq-muted); font-size: 15px; line-height: 1.5; }
+#mbq-tab-guest .mbq-email-ack,
+.mbq-guest-email-ack label { display: flex; align-items: flex-start; gap: 12px; color: #b42318; font-size: 15px; font-weight: 400; line-height: 1.5; cursor: pointer; }
+#mbq-tab-guest .mbq-email-ack { margin: 0 0 16px; min-height: 44px; }
+#mbq-tab-guest .mbq-email-ack input,
+.mbq-guest-email-ack input { flex: 0 0 auto; width: 18px; height: 18px; margin: 2px 0 0; accent-color: #0f7a47; }
+.mbq-turnstile-widget { max-width: 100%; min-height: 65px; }
+.mbq-turnstile-status { margin: 8px 0; font-size: 15px; line-height: 1.5; color: #3f4b44; }
+.mbq-turnstile-status:empty { display: none; }
+.mbq-turnstile-retry { min-height: 44px; color: #0a5c36; }
+#billing_phone_field .optional,
+#billing_mbq_telegram_field .optional { display: none; }
+
+@media (min-width: 768px) {
+    #mbq-tab-guest.active:not([style*="display: none"]) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+    #mbq-tab-guest .mbq-guest-help,
+    #mbq-tab-guest .mbq-email-ack,
+    #mbq-tab-guest .mbq-verification-field,
+    #mbq-tab-guest .mbq-form-actions { grid-column: 1 / -1; }
+}
+
+@media (max-width: 359px) {
+    .mbq-checkout-layout { padding-right: 12px; padding-left: 12px; }
+    #mbq-checkout-modal .mbq-tabs { gap: 0 12px; }
+}

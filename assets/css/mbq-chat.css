@@ -1,0 +1,458 @@
+/* MBQ Store - floating contact chat (ported from Foxtool chat module) */
+body .mbq-chaton a, body .mbq-chatbox-skin1 a, body .mbq-chatbox-skin2 a, body .mbq-chatbox-skin3 a, body .mbq-chatbox-skin4 a, body .mbq-chatbox-skin5 a{
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif !important;
+	text-decoration: none;
+}
+.mbq-ccophone svg{background:#4CAF50}
+.mbq-ccosms svg{background:#e56100}
+.mbq-ccomessenger svg{background:#0082FF}
+.mbq-ccotelegram svg{background:#29A9EB}
+.mbq-ccozalo svg{background:#0068FF}
+.mbq-ccowhatsapp svg{background:#29A71A}
+.mbq-ccoviber svg{background:#6f3faa}
+.mbq-ccoskype svg{background:#00a9f0}
+.mbq-ccotiktok svg{background:#222222}
+.mbq-ccomail svg{background:#2196F3}
+.mbq-ccomaps svg{background:#8a56cd}
+.mbq-ccocustom svg{background:#555555}
+.mbq-chaton a:hover{
+	text-decoration: none;
+}
+#mbq-chat-mojs {
+	transition: transform 0.3s ease;
+}
+/* The translate distance depends on the configured side and offset, so it is
+   emitted inline by MBQ_Chat::inline_css() rather than fixed here. */
+.mbq-chat-hide {
+	pointer-events: none;
+}
+.mbq-chatbox{
+	position: fixed;
+    z-index: 10150;
+    left: 10px;
+    bottom: 10px;
+}
+.mbq-chatbox button{
+	border:none;
+	box-sizing: border-box;
+	margin:0px;
+}
+.mbq-chatbox #mbq-chat-button {
+    width: 50px;
+    height: 50px;
+    border-radius: 100%;
+    animation: none;
+	transform: none;
+	box-shadow: 0 0 0 0px #4caf50;
+    padding: 0px;
+    box-sizing: border-box;
+    line-height: 0;
+	background: #4caf50;
+}
+.mbq-chatbox #mbq-chat-button svg{
+	width:33px !important;
+	height:33px !important;
+	box-sizing: border-box;
+	transition: transform 160ms ease-out;
+}
+.svg-enter {
+  transform: translateX(100%);
+}
+
+.mbq-chatbox #mbq-chat-button svg path{
+	fill:#fff !important;
+}
+.mbq-chatbox #mbq-chat-button .mbq-chat-svg{
+	width:45px !important;
+	height:45px !important;
+}
+.mbq-chatbox #mbq-chat-button .mbq-chat-original-icon {
+    display: none; 
+}
+@keyframes logo {
+  100% { box-shadow:0 0 0 20px rgba(0,210,255,0); }
+}
+.mbq-chaton {
+    background: #fff;
+    border-radius: 10px;
+    box-sizing: border-box;
+    padding: 15px 5px;
+	position:relative;
+	margin-bottom:25px;
+	-webkit-animation: duoilen 160ms ease-out forwards;
+	animation: duoilen 160ms ease-out forwards;
+	min-width: 230px;
+}
+.mbq-chaton-full {
+    position: fixed;
+    background: rgb(0 0 0 / 41%);
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+}
+@keyframes duoilen{
+  from {
+    opacity:0.3;
+  }
+  to {
+    opacity:1;
+  }
+}
+@-webkit-keyframes duoilen{
+  from {
+    opacity:0.3;
+  }
+  to {
+    opacity:1;
+  }
+}
+.mbq-chaton-scroll{
+	max-height: 300px;
+	overflow: auto;
+	padding:0px 10px;
+}
+.mbq-chaton-scroll a i {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.mbq-chaton::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -10px;
+    margin-left: 10px;
+    width: 0;
+    height: 0;
+    border-top: 15px solid #ffffff;
+    border-left: 15px solid transparent;
+    border-right: 15px solid transparent;
+}
+.mbq-chaton a {
+    display: flex;
+    align-items: center;
+    color: #444;
+	padding: 5px;
+}
+.mbq-chaton a:hover{
+	opacity:0.8;
+	background: #eee;
+    box-sizing: content-box;
+    border-radius: 7px;
+}
+.mbq-chaton a:not(:last-child){
+	margin-bottom:5px;
+}
+.mbq-chaton svg{
+	width:40px;
+	margin-right:15px;
+	border-radius:100%;
+}
+.mbq-chaton .mbq-cco-cus svg{width:40px !important;box-sizing: border-box;}
+/* thanh scrool */
+.mbq-chaton * {
+    scrollbar-color: #eee #ffffff00;
+    scrollbar-width: thin !important;
+}
+.mbq-chaton ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+    background: none;
+}
+.mbq-chaton ::-webkit-scrollbar-thumb{
+    background-color: #eee;
+    border-radius: 2px;
+}
+.mbq-chaton ::-webkit-scrollbar-track{
+    background-color: none;
+}
+/* skin 1 */
+.mbq-chatbox-skin1{
+	position: fixed;
+    z-index: 10150;
+    left: 10px;
+    bottom: 10px;
+	width:45px;
+}
+.mbq-chatbox-skin1 a{
+	display:block;
+	position: relative;
+}
+.mbq-chatbox-skin1 a:not(:last-child){
+	margin-bottom:15px;
+}
+.mbq-chatbox-skin1 a span{
+	display:none;
+}
+.mbq-chatbox-skin1 a:hover span {
+    padding: 0px 16px;
+    display: block;
+    z-index: 100;
+    left: 35px;
+    margin: 7px 0px 70px 20px;
+    height: 33px;
+    position: absolute;
+    font-size: 14px;
+    border-radius: 30px;
+    color: #fff;
+    top: 0px;
+    opacity: 0.9;
+    background: #11111194;
+    width: max-content;
+	display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.mbq-chatbox-skin1 svg{
+	width:45px;
+	margin:auto;
+	border-radius:100%;
+}
+/* skin 2 */
+.mbq-chatbox-skin2{
+	position: fixed;
+    z-index: 10150;
+    left: 0px;
+    bottom: 10px;
+	width:45px;
+}
+.mbq-chatbox-skin2 a{
+	display:block;
+	position: relative;
+	line-height: 0;
+	margin-bottom:2px;
+}
+.mbq-chatbox-skin2 a span{
+	display:none;
+}
+.mbq-chatbox-skin2 a:hover span {
+    z-index: 100;
+    left: 45px;
+    padding: 0px 20px;
+    height: 45px;
+    position: absolute;
+    font-size: 14px;
+    color: #fff;
+    top: 0px;
+    opacity: 0.9;
+    background: #333;
+    width: max-content;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.mbq-chatbox-skin2 svg{
+	width:45px;
+	margin:auto;
+}
+/* skin 3 */
+.mbq-chatbox-skin3{
+	position: fixed;
+    z-index: 10150;
+    left: 10px;
+    bottom: 10px;
+	width:45px;
+}
+.mbq-chatbox-skin3 a{
+	display:block;
+	position: relative;
+}
+.mbq-chatbox-skin3 a:not(:last-child){
+	margin-bottom:15px;
+}
+.mbq-chatbox-skin3 a span{
+	display:none;
+}
+.mbq-chatbox-skin3 a:hover span {
+    padding: 0px 16px;
+    display: block;
+    z-index: 100;
+    left: 35px;
+    margin: 7px 0px 70px 20px;
+    height: 33px;
+    position: absolute;
+    font-size: 14px;
+    border-radius: 30px;
+    color: #fff;
+    top: 0px;
+    opacity: 0.9;
+    background: #11111194;
+    width: max-content;
+	display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.mbq-chatbox-skin3 svg{
+	width:45px;
+	margin:auto;
+	border-radius: 0px 20px 0px 20px;
+}
+.mbq-chatbox-skin1 i:hover, .mbq-chatbox-skin3 i:hover{
+	animation: none;
+}
+.mbq-chatbox-skin1 i, .mbq-chatbox-skin3 i{
+    display: block;
+	line-height:0;
+	animation: none;
+	transform: none;
+}
+.mbq-chatbox-skin1 .mbq-ccophone i, .mbq-chatbox-skin3 .mbq-ccophone i{box-shadow: 0 0 0 0px #4CAF50}
+.mbq-chatbox-skin1 .mbq-ccosms i, .mbq-chatbox-skin3 .mbq-ccosms i{box-shadow: 0 0 0 0px #e56100}
+.mbq-chatbox-skin1 .mbq-ccomessenger i, .mbq-chatbox-skin3 .mbq-ccomessenger i{box-shadow: 0 0 0 0px #0082FF}
+.mbq-chatbox-skin1 .mbq-ccotelegram i, .mbq-chatbox-skin3 .mbq-ccotelegram i{box-shadow: 0 0 0 0px #29A9EB}
+.mbq-chatbox-skin1 .mbq-ccozalo i, .mbq-chatbox-skin3 .mbq-ccozalo i{box-shadow: 0 0 0 0px #0068FF}
+.mbq-chatbox-skin1 .mbq-ccowhatsapp i, .mbq-chatbox-skin3 .mbq-ccowhatsapp i{box-shadow: 0 0 0 0px #29A71A}
+.mbq-chatbox-skin1 .mbq-ccoviber i, .mbq-chatbox-skin3 .mbq-ccoviber i{box-shadow: 0 0 0 0px #6f3faa}
+.mbq-chatbox-skin1 .mbq-ccoskype i, .mbq-chatbox-skin3 .mbq-ccoskype i{box-shadow: 0 0 0 0px #00a9f0}
+.mbq-chatbox-skin1 .mbq-ccotiktok i, .mbq-chatbox-skin3 .mbq-ccotiktok i{box-shadow: 0 0 0 0px #222222}
+.mbq-chatbox-skin1 .mbq-ccomail i, .mbq-chatbox-skin3 .mbq-ccomail i{box-shadow: 0 0 0 0px #2196F3}
+.mbq-chatbox-skin1 .mbq-ccomaps i, .mbq-chatbox-skin3 .mbq-ccomaps i{box-shadow: 0 0 0 0px #8a56cd}
+.mbq-chatbox-skin1 .mbq-ccocustom i, .mbq-chatbox-skin3 .mbq-ccocustom i{box-shadow: 0 0 0 0px #555555}
+@keyframes logoskin1 {
+  100% {transform: translate3d(0, 0, 0) scale(1);}
+  100% {box-shadow: 0 0 0 10px rgba(0,210,255,0);}
+}
+/* skin 4 */
+.mbq-chatbox-skin4{
+	position: fixed;
+    z-index: 10150;
+    left: 10px;
+    bottom: 10px;
+	width:45px;
+}
+.mbq-chatbox-skin4 a{
+	display:block;
+	position: relative;
+}
+.mbq-chatbox-skin4 a:not(:last-child){
+	margin-bottom:7px;
+}
+.mbq-chatbox-skin4 a span{
+	display:none;
+}
+.mbq-chatbox-skin4 a:hover span {
+    padding: 0px 16px;
+    display: block;
+    z-index: 100;
+    left: 35px;
+    margin: 7px 0px 70px 20px;
+    height: 33px;
+    position: absolute;
+    font-size: 14px;
+    border-radius: 30px;
+    color: #fff;
+    top: 0px;
+    opacity: 0.9;
+    background: #11111194;
+    width: max-content;
+	display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.mbq-chatbox-skin4 svg{
+	width:45px;
+	margin:auto;
+	border-radius: 10px;
+	background:none !important;
+	box-sizing: border-box;
+}
+.mbq-chatbox-skin4 svg:hover{
+	animation: none;
+}
+@keyframes logo3 {
+	0% {transform:rotate(0deg) scale(1) skew(1deg);}
+	10% {transform:rotate(-25deg) scale(1) skew(1deg);}
+	20% {transform:rotate(25deg) scale(1) skew(1deg);}
+	30% {transform:rotate(-25deg) scale(1) skew(1deg);}
+	40% {transform:rotate(25deg) scale(1) skew(1deg);}
+	50% {transform:rotate(0deg) scale(1) skew(1deg);}
+	100% {transform:rotate(0deg) scale(1) skew(1deg);}
+}
+.mbq-chatbox-skin4 .mbq-ccophone svg path, .mbq-chatbox-skin5 .mbq-ccophone svg path{fill:#4CAF50 !important}
+.mbq-chatbox-skin4 .mbq-ccosms svg path, .mbq-chatbox-skin5 .mbq-ccosms svg path{fill:#e56100 !important}
+.mbq-chatbox-skin4 .mbq-ccomessenger svg path, .mbq-chatbox-skin5 .mbq-ccomessenger svg path{fill:#0082FF !important}
+.mbq-chatbox-skin4 .mbq-ccotelegram svg path, .mbq-chatbox-skin5 .mbq-ccotelegram svg path{fill:#29A9EB !important}
+.mbq-chatbox-skin4 .mbq-ccozalo svg path, .mbq-chatbox-skin5 .mbq-ccozalo svg path{fill:#0068FF !important}
+.mbq-chatbox-skin4 .mbq-ccowhatsapp svg path, .mbq-chatbox-skin5 .mbq-ccowhatsapp svg path{fill:#29A71A !important}
+.mbq-chatbox-skin4 .mbq-ccoviber svg path, .mbq-chatbox-skin5 .mbq-ccoviber svg path{fill:#6f3faa !important}
+.mbq-chatbox-skin4 .mbq-ccoskype svg path, .mbq-chatbox-skin5 .mbq-ccoskype svg path{fill:#00a9f0 !important}
+.mbq-chatbox-skin4 .mbq-ccotiktok svg path, .mbq-chatbox-skin5 .mbq-ccotiktok svg path{fill:#222222 !important}
+.mbq-chatbox-skin4 .mbq-ccomail svg path, .mbq-chatbox-skin5 .mbq-ccomail svg path{fill:#2196F3 !important}
+.mbq-chatbox-skin4 .mbq-ccomaps svg path, .mbq-chatbox-skin5 .mbq-ccomaps svg path{fill:#8a56cd !important}
+.mbq-chatbox-skin4 .mbq-ccocustom svg path, .mbq-chatbox-skin5 .mbq-ccocustom svg path{fill:#555555 !important}
+
+.mbq-chatbox-skin4 .mbq-ccophone svg{border:2px solid #4CAF50}
+.mbq-chatbox-skin4 .mbq-ccosms svg{border:2px solid #e56100}
+.mbq-chatbox-skin4 .mbq-ccomessenger svg{border:2px solid #0082FF}
+.mbq-chatbox-skin4 .mbq-ccotelegram svg{border:2px solid #29A9EB}
+.mbq-chatbox-skin4 .mbq-ccozalo svg{border:2px solid #0068FF}
+.mbq-chatbox-skin4 .mbq-ccowhatsapp svg{border:2px solid #29A71A}
+.mbq-chatbox-skin4 .mbq-ccoviber svg{border:2px solid #6f3faa}
+.mbq-chatbox-skin4 .mbq-ccoskype svg{border:2px solid #00a9f0}
+.mbq-chatbox-skin4 .mbq-ccotiktok svg{border:2px solid #222222}
+.mbq-chatbox-skin4 .mbq-ccomail svg{border:2px solid #2196F3}
+.mbq-chatbox-skin4 .mbq-ccomaps svg{border:2px solid #8a56cd}
+.mbq-chatbox-skin4 .mbq-ccocustom svg{border:2px solid #555555}
+
+.mbq-cco-cus svg {
+    width: 100% !important;
+    height: 100% !important;
+    padding: 10px !important;
+	box-sizing: border-box;
+}
+.mbq-cco-cus svg path{
+	fill: #fff;
+}
+.mbq-chatbox-skin4 i {
+    display: block;
+}
+/* skin 5 */
+.mbq-chatbox-skin5{
+	position: fixed;
+    z-index: 10150;
+    left: 10px;
+    bottom: 10px;
+	width:65px;
+	text-align: center;
+	background: #fffffff5;
+    border-radius: 10px;
+    padding: 10px 5px 17px 5px;
+    box-sizing: content-box;
+    box-shadow: 0px 0px 5px #0003;
+}
+.mbq-chatbox-skin5 a{
+	display:block;
+	position: relative;
+	color:#333;
+}
+.mbq-chatbox-skin5 a:not(:last-child){
+	margin-bottom:0px;
+}
+.mbq-chatbox-skin5 a span {
+    font-size: 11px;
+    display: block;
+    text-align: center;
+	margin-top:-7px;
+}
+.mbq-chatbox-skin5 svg,.mbq-chatbox-skin5 .mbq-cco-cus svg{
+	width:55px !important;
+	margin:auto;
+	background:none;
+}
+.mbq-chatbox-skin5 svg:hover{
+	animation: none;
+}
+
+/* Contact controls share a quiet focus treatment across all configured skins. */
+.mbq-chatbox button:focus-visible,
+.mbq-chaton a:focus-visible,
+[class*="mbq-chatbox-skin"] a:focus-visible {
+    outline: 3px solid #0a5c36;
+    outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+    #mbq-chat-mojs { transition: none; }
+    .mbq-chaton { animation: none; -webkit-animation: none; }
+    .mbq-chatbox #mbq-chat-button svg { transition: none; }
+}

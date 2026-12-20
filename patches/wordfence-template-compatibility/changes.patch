@@ -1,0 +1,169 @@
+--- a/includes/class-mbq-wordfence-override-engine.php
++++ b/includes/class-mbq-wordfence-override-engine.php
+@@ -4,12 +4,13 @@
+ }
+ 
+ /**
+- * Guarded installer for the presentation-only Wordfence 9.1.1 lock-page overrides.
++ * Guarded installer for verified Wordfence lock-page template content.
+  * Native template logic, including the unlock form, is preserved byte for byte.
+  */
+ final class MBQ_Wordfence_Override_Engine {
+ 	const RECEIPT_OPTION = 'mbq_wordfence_override_receipt';
+ 	const LOCKED_OUT_RECEIPT_OPTION = 'mbq_wordfence_locked_out_override_receipt';
++	// Legacy reference only; compatibility is determined by verified template bytes.
+ 	const SUPPORTED_VERSION = '9.1.1';
+ 	const NATIVE_SHA256 = '271bf375d8e65e003a1514a8474c67b3b7ff40776beffd9706a2b69bed7f993c';
+ 	const LOCKED_OUT_NATIVE_SHA256 = '02c0cc1109587429dfd6ad849bf0f2f8f52d04ecf80f5fdbe791cd35f4f2cecb';
+@@ -106,7 +107,7 @@
+ 		return $base;
+ 	}
+ 
+-	/** Apply the approved static presentation to the exact supported template. */
++	/** Apply the approved static presentation to verified native template content. */
+ 	public static function apply() {
+ 		return self::with_lock(function () {
+ 			if (function_exists('is_multisite') && is_multisite()) return self::result('unsupported', false, 'Tùy biến template Wordfence chỉ hỗ trợ WordPress single-site.');
+@@ -179,7 +180,7 @@
+ 			$expectedHash = hash('sha256', $expectedCurrent);
+ 
+ 			if (hash_equals($expectedHash, $currentHash)) {
+-				$receiptData = self::make_receipt($nativeHash, $expectedHash, 'applied', $designHash);
++				$receiptData = self::make_receipt($state['version'], $nativeHash, $expectedHash, 'applied', $designHash);
+ 				if (!self::store_receipt($receiptData, $template)) {
+ 					return self::result('error', true, 'Giao diện đã có sẵn nhưng không lưu được biên nhận để khôi phục an toàn.');
+ 				}
+@@ -187,7 +188,7 @@
+ 			}
+ 
+ 			if (hash_equals($nativeHash, $currentHash)) {
+-				$receiptData = self::make_receipt($nativeHash, $expectedHash, 'prepared', $designHash);
++				$receiptData = self::make_receipt($state['version'], $nativeHash, $expectedHash, 'prepared', $designHash);
+ 				if (!self::store_receipt($receiptData, $template)) {
+ 					return self::result('error', true, 'Không lưu được biên nhận khôi phục; template Wordfence chưa bị thay đổi.');
+ 				}
+@@ -202,8 +203,8 @@
+ 
+ 			// Journal both verified hashes, then replace A directly with B. If
+ 			// preparation or writing fails, A remains live and still restorable.
+-			if (self::receipt_matches_target($receipt, $state['version'], $nativeHash, $currentHash)) {
+-				$receiptData = self::make_receipt($nativeHash, $expectedHash, 'prepared', $designHash);
++			if (self::receipt_matches_target($receipt, $nativeHash, $currentHash)) {
++				$receiptData = self::make_receipt($state['version'], $nativeHash, $expectedHash, 'prepared', $designHash);
+ 				$receiptData['previous_hash'] = $currentHash;
+ 				$receiptData['previous_design_hash'] = self::effective_design_hash($receipt, $currentHash);
+ 				if (!self::store_receipt($receiptData, $template)) {
+@@ -221,7 +222,7 @@
+ 			return self::result('modified', true, 'Template Wordfence đã thay đổi ngoài bộ quản lý MBQ; không ghi đè để tránh mất thay đổi khác.', $currentHash);
+ 	}
+ 
+-	/** Restore only a receipt-bound managed file to the verified 9.1.1 source. */
++	/** Restore only a receipt-bound managed file to the verified native source. */
+ 	public static function restore() { return self::with_lock([__CLASS__, 'restore_unlocked']); }
+ 
+ 	private static function restore_unlocked() {
+@@ -263,7 +264,8 @@
+ 			if (!self::delete_receipt($template)) return self::result('error', true, 'Template đã ở bản gốc nhưng chưa xóa được biên nhận khôi phục.');
+ 			return self::result('original', true, 'Template Wordfence đã ở trạng thái gốc.', $nativeHash);
+ 		}
+-		if (!self::receipt_matches_target($receipt, $state['version'], $nativeHash, $currentHash)) {
++		if (!self::receipt_matches_target($receipt, $nativeHash, $currentHash)
++			|| self::php_tokens($native) !== self::php_tokens($target)) {
+ 			$result = self::result('modified', true, 'Template hiện tại không khớp biên nhận MBQ; không khôi phục để tránh ghi đè thay đổi ngoài ý muốn.', $currentHash);
+ 			$result['ok'] = false;
+ 			return $result;
+@@ -274,7 +276,7 @@
+ 			return self::result('error', true, $write['message']);
+ 		}
+ 		if (!self::delete_receipt($template)) return self::result('error', true, 'Đã khôi phục file gốc nhưng chưa xóa được biên nhận; cần thử lại trước khi cập nhật hoặc gỡ plugin.');
+-		return self::result('original', true, 'Đã khôi phục template Wordfence 9.1.1 chính thức.', $nativeHash);
++		return self::result('original', true, 'Đã khôi phục template Wordfence gốc đã xác minh.', $nativeHash);
+ 	}
+ 
+ 	private static function inspect_unlocked($template = 'wf503') {
+@@ -292,8 +294,8 @@
+ 			return self::result('unsafe_path', false, 'Đường dẫn template Wordfence không an toàn hoặc có symlink.');
+ 		}
+ 		$version = self::installed_wordfence_version($paths['plugin']);
+-		if ($version !== self::SUPPORTED_VERSION) {
+-			return self::result('unsupported_version', false, 'Chỉ Wordfence 9.1.1 đã được xác minh; phiên bản khác sẽ giữ template gốc.', '', $version);
++		if ($version === '') {
++			return self::result('error', false, 'Không đọc được phiên bản Wordfence để kiểm tra cập nhật đồng thời.');
+ 		}
+ 		$original = self::read_file($paths['original']);
+ 		$target = self::read_file($paths['target']);
+@@ -306,7 +308,8 @@
+ 			return self::result('original', true, 'Template gốc đã được xác minh.', $targetHash, $version);
+ 		}
+ 		$receipt = self::get_receipt($template);
+-		if (self::receipt_matches_target($receipt, $version, $nativeHash, $targetHash)) {
++		if (self::receipt_matches_target($receipt, $nativeHash, $targetHash)
++			&& self::php_tokens($original) === self::php_tokens($target)) {
+ 			$result = self::result('applied', true, 'Đã xác minh giao diện do MBQ Store quản lý.', $targetHash, $version);
+ 			$desired = self::compile_payload($original, $paths);
+ 			$result['design_current'] = $desired && hash_equals(hash('sha256', $desired['html']), $targetHash);
+@@ -483,7 +486,7 @@
+ 		$before = self::read_file($target);
+ 		$versionNow = self::installed_wordfence_version(dirname(dirname($target)) . '/wordfence.php');
+ 		if ($before === false || !hash_equals($expectedCurrentHash, hash('sha256', $before))
+-			|| $versionNow !== $expectedVersion || $versionNow !== self::SUPPORTED_VERSION || is_link($target)) {
++			|| $versionNow !== $expectedVersion || is_link($target)) {
+ 			return ['ok' => false, 'message' => 'Template hoặc phiên bản Wordfence đã đổi trong lúc thao tác; không ghi file.'];
+ 		}
+ 		$mode = @fileperms($target);
+@@ -579,10 +582,10 @@
+ 		return is_array($receipt) ? $receipt : [];
+ 	}
+ 
+-	private static function make_receipt($nativeHash, $patchedHash, $state, $designHash = '') {
++	private static function make_receipt($version, $nativeHash, $patchedHash, $state, $designHash = '') {
+ 		return [
+ 			'schema' => 1,
+-			'version' => self::SUPPORTED_VERSION,
++			'version' => $version,
+ 			'native_hash' => $nativeHash,
+ 			'patched_hash' => $patchedHash,
+ 			'state' => $state,
+@@ -590,11 +593,10 @@
+ 		];
+ 	}
+ 
+-	private static function receipt_matches_target($receipt, $version, $nativeHash, $targetHash) {
++	private static function receipt_matches_target($receipt, $nativeHash, $targetHash) {
+ 		return isset($receipt['schema'], $receipt['version'], $receipt['native_hash'], $receipt['patched_hash'])
+ 			&& (int) $receipt['schema'] === 1
+-			&& $receipt['version'] === $version
+-			&& $receipt['version'] === self::SUPPORTED_VERSION
++			&& is_string($receipt['version']) && $receipt['version'] !== ''
+ 			&& is_string($receipt['native_hash']) && hash_equals($nativeHash, $receipt['native_hash'])
+ 			&& is_string($receipt['patched_hash']) && preg_match('/^[a-f0-9]{64}$/', $receipt['patched_hash'])
+ 			&& (hash_equals($receipt['patched_hash'], $targetHash)
+--- a/includes/class-mbq-wordfence-override.php
++++ b/includes/class-mbq-wordfence-override.php
+@@ -47,7 +47,7 @@
+         $result = self::remember(MBQ_Wordfence_Override_Engine::restore());
+         if (empty($result['ok']) || !in_array($result['state'] ?? '', ['original', 'absent'], true)) {
+             // Keep the updater guard/recovery module loaded until restore succeeds.
+-            wp_die('Chưa thể vô hiệu hóa MBQ Store vì file Wordfence chưa được khôi phục an toàn. Kiểm tra tab Wordfence hoặc khôi phục Wordfence đúng phiên bản rồi thử lại.');
++            wp_die('Chưa thể vô hiệu hóa MBQ Store vì file Wordfence chưa được khôi phục an toàn. Kiểm tra tab Wordfence hoặc khôi phục template Wordfence gốc đã xác minh rồi thử lại.');
+         }
+     }
+ 
+@@ -172,7 +172,7 @@
+             <header class="mbq-wf-heading">
+                 <div><h2 class="mbq-admin__panel-title" id="mbq-wf-title">Giao diện Wordfence</h2>
+                     <p class="mbq-admin__panel-desc">Tùy chỉnh trang khóa tạm thời và trang khóa đăng nhập. Quy tắc bảo mật và xử lý khóa vẫn do Wordfence quản lý.</p></div>
+-                <span class="mbq-wf-scope">Đã kiểm chứng: Wordfence 9.1.1</span>
++                <span class="mbq-wf-scope">Xác minh theo nội dung template</span>
+             </header>
+             <?php if (isset($_GET['mbq_wf_result']) && is_array($result)) : ?>
+                 <p class="mbq-wf-feedback <?php echo !empty($result['ok']) ? 'is-success' : 'is-error'; ?>" role="status"><?php echo esc_html($result['message'] ?? 'Đã xử lý thao tác.'); ?></p>
+@@ -199,7 +199,7 @@
+                 </div>
+             </div>
+             <?php if (!$wordfenceActive) : ?><p class="mbq-wf-warning" role="note">Wordfence chưa hoạt động; MBQ Store không giới hạn đăng nhập thay thế.</p><?php endif; ?>
+-            <p class="mbq-wf-compatibility">Giao diện override đã kiểm chứng với Wordfence 9.1.1. Khi gặp phiên bản khác, MBQ Store giữ nguyên template mặc định.</p>
++            <p class="mbq-wf-compatibility">MBQ Store tự áp dụng giao diện khi nội dung template Wordfence khớp bản đã xác minh, kể cả sau cập nhật phiên bản. Nếu template thay đổi, MBQ Store giữ nguyên bản hiện tại và báo cần kiểm tra.</p>
+             <div class="mbq-wf-design-layout">
+                 <div class="mbq-wf-editor">
+                     <form class="mbq-wf-design-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">

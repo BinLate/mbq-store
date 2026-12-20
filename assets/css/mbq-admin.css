@@ -458,3 +458,692 @@ body.mbq-admin-modal-open {
         align-self: flex-end;
     }
 }
+
+/* ==========================================================================
+   POPUP SETTINGS REDESIGN & LIVE PREVIEW STYLES
+   ========================================================================== */
+
+.mbq-popup-settings-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.mbq-popup-settings-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.mbq-popup-preview-col {
+    min-width: 0;
+}
+
+.mbq-admin__card-section {
+    background: #fff;
+    border: 1px solid var(--mbq-border);
+    border-radius: var(--mbq-radius);
+    padding: 16px 18px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.mbq-admin__section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f1f3f5;
+}
+
+.mbq-admin__section-header h3 {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--mbq-text);
+}
+
+.mbq-admin__section-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--mbq-primary-soft);
+    color: var(--mbq-primary-dark);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.mbq-admin__section-body {
+    display: grid;
+    gap: 14px;
+}
+
+.mbq-admin__grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+}
+
+.mbq-admin__grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+}
+
+.mbq-admin__inline-group {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.mbq-field-icon-wrap {
+    width: 75px;
+    flex-shrink: 0;
+}
+
+.mbq-field-title-wrap {
+    flex: 1;
+}
+
+.mbq-input-icon {
+    text-align: center;
+    font-size: 1.25rem !important;
+    padding: 6px !important;
+}
+
+.mbq-input-suffix {
+    display: flex;
+    align-items: center;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mbq-input-suffix:focus-within {
+    border-color: var(--mbq-primary);
+    box-shadow: 0 0 0 3px rgba(24, 161, 95, 0.18);
+}
+
+.mbq-input-suffix input {
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 9px 10px !important;
+    min-width: 0;
+    width: 100% !important;
+}
+
+.mbq-input-suffix span {
+    padding: 0 10px;
+    font-size: 0.8125rem;
+    color: var(--mbq-muted);
+    background: #f9fafb;
+    border-left: 1px solid #e5e7eb;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    user-select: none;
+}
+
+.mbq-admin__select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    background: #fff;
+}
+
+.mbq-admin__select:focus {
+    border-color: var(--mbq-primary);
+    box-shadow: 0 0 0 3px rgba(24, 161, 95, 0.18);
+    outline: none;
+}
+
+/* Benefits Repeater */
+.mbq-benefits-repeater {
+    background: #f9fafb;
+    border: 1px solid var(--mbq-border);
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.mbq-benefits-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.mbq-benefit-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 6px 8px;
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.mbq-benefit-row.is-dragging {
+    opacity: 0.5;
+    background: #e8f7ef;
+    border-style: dashed;
+}
+
+.mbq-benefit-handle {
+    cursor: grab;
+    color: #9ca3af;
+    font-size: 14px;
+    user-select: none;
+    padding: 0 4px;
+}
+
+.mbq-benefit-handle:hover {
+    color: var(--mbq-primary-dark);
+}
+
+.mbq-benefit-icon {
+    width: 48px !important;
+    text-align: center;
+    padding: 6px 4px !important;
+    border: 1px solid #d1d5db !important;
+    border-radius: 4px !important;
+    font-size: 1rem !important;
+}
+
+.mbq-benefit-text {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 10px !important;
+    border: 1px solid #d1d5db !important;
+    border-radius: 4px !important;
+    font-size: 0.875rem !important;
+}
+
+.mbq-benefit-del {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #ef4444;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    line-height: 1;
+}
+
+.mbq-benefit-del:hover {
+    background: #fee2e2;
+}
+
+.mbq-btn-add-benefit {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.8125rem !important;
+}
+
+.mbq-btn-add-benefit .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    line-height: 16px;
+}
+
+/* Live Preview */
+.mbq-popup-preview-sticky {
+    position: sticky;
+    top: 35px;
+}
+
+.mbq-preview-header {
+    justify-content: space-between;
+}
+
+.mbq-preview-device-switch {
+    display: inline-flex;
+    background: #f1f5f9;
+    padding: 2px;
+    border-radius: 6px;
+}
+
+.mbq-device-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--mbq-muted);
+    transition: all 0.15s ease;
+}
+
+.mbq-device-btn.is-active {
+    background: #fff;
+    color: var(--mbq-text);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.mbq-preview-canvas {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 20px 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 380px;
+    overflow: hidden;
+}
+
+.mbq-preview-mockup-wrapper {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    transition: max-width 0.25s ease;
+}
+
+.mbq-preview-mockup-wrapper.device-desktop {
+    max-width: 360px;
+}
+
+.mbq-preview-mockup-wrapper.device-mobile {
+    max-width: 300px;
+    background: #e2e8f0;
+    padding: 12px 8px;
+    border-radius: 20px;
+    box-shadow: inset 0 0 0 2px #cbd5e1;
+}
+
+.mbq-preview-popup {
+    position: relative;
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    padding: 18px;
+    font-family: inherit;
+    color: #1e293b;
+    box-sizing: border-box;
+}
+
+.mbq-preview-popup__close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    border: none;
+    color: #64748b;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+    line-height: 1;
+}
+
+.mbq-preview-popup__icon {
+    font-size: 32px;
+    text-align: center;
+    margin-bottom: 6px;
+    line-height: 1.2;
+}
+
+.mbq-preview-popup__title {
+    margin: 0 0 4px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-align: center;
+    color: #0f172a;
+    line-height: 1.35;
+}
+
+.mbq-preview-popup__desc {
+    margin: 0 0 12px;
+    font-size: 0.8125rem;
+    color: #64748b;
+    text-align: center;
+    line-height: 1.4;
+}
+
+.mbq-preview-popup__benefits {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mbq-preview-popup__benefits li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8125rem;
+    color: #334155;
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin: 0;
+}
+
+.mbq-preview-popup__benefits li .benefit-ico {
+    flex-shrink: 0;
+    font-size: 13px;
+}
+
+.mbq-preview-popup__cta {
+    display: block;
+    width: 100%;
+    text-align: center;
+    background: #229ed9;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.875rem;
+    padding: 10px 14px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(34, 158, 217, 0.35);
+    user-select: none;
+    box-sizing: border-box;
+}
+
+@media (max-width: 960px) {
+    .mbq-popup-settings-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .mbq-popup-preview-sticky {
+        position: static;
+    }
+}
+
+
+/* ==========================================================================
+   CHAT TAB — layout, controls and channel rows
+   ========================================================================== */
+
+/* Fields in a row share a baseline: label, control, then help text, each on
+   its own grid row so unequal help lengths never shift the neighbour. */
+.mbq-chat-grid {
+    display: grid;
+    gap: 14px 16px;
+    align-items: start;
+}
+
+.mbq-chat-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mbq-chat-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.mbq-chat-grid > .mbq-admin__field {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    gap: 6px;
+    align-content: start;
+}
+
+.mbq-chat-grid > .mbq-admin__field > .mbq-admin__hint {
+    align-self: start;
+}
+
+/* One control height for every input, select and joined suffix in this tab. */
+.mbq-chat-panel .mbq-admin__field input[type="text"],
+.mbq-chat-panel .mbq-admin__field input[type="number"],
+.mbq-chat-panel .mbq-admin__select,
+.mbq-chat-panel .mbq-input-suffix {
+    height: 38px;
+    min-height: 38px;
+    max-width: none;
+}
+
+.mbq-chat-panel .mbq-admin__select {
+    padding: 0 32px 0 11px;
+    line-height: 36px;
+}
+
+.mbq-chat-panel .mbq-admin__field input[type="text"],
+.mbq-chat-panel .mbq-admin__field input[type="number"] {
+    padding: 0 11px;
+}
+
+.mbq-chat-panel .mbq-input-suffix input[type="number"] {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 10px !important;
+}
+
+.mbq-chat-panel .mbq-input-suffix span {
+    white-space: nowrap;
+}
+
+/* Colour field: swatch + hex, one control. */
+.mbq-chat-panel .mbq-input-color {
+    width: 100%;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* taste-skill-ignore: hex value is literal code */
+    letter-spacing: 0.02em;
+}
+
+/* Toggles sit side by side as a pair of cards, equal height, no stray margin. */
+.mbq-chat-panel .mbq-chat-grid .mbq-admin__toggle {
+    margin-top: 0 !important;
+    height: 100%;
+    max-width: none;
+}
+
+/* --- Channel list ------------------------------------------------------- */
+
+.mbq-chat-panel .mbq-benefits-repeater {
+    padding: 12px;
+    border-radius: 10px;
+    background: #f9fafb;
+}
+
+.mbq-chat-panel .mbq-benefits-list {
+    gap: 10px;
+}
+
+.mbq-chat-panel .mbq-chat-row {
+    display: grid;
+    grid-template-columns: 20px minmax(120px, 150px) minmax(0, 1.1fr) minmax(0, 1.4fr) 32px;
+    grid-template-areas:
+        "handle type text value remove"
+        "handle type icon icon   remove";
+    align-items: center;
+    gap: 8px 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+}
+
+.mbq-chat-panel .mbq-chat-row .mbq-benefit-handle { grid-area: handle; }
+.mbq-chat-panel .mbq-chat-row .mbq-chat-type   { grid-area: type; }
+.mbq-chat-panel .mbq-chat-row .mbq-chat-text   { grid-area: text; }
+.mbq-chat-panel .mbq-chat-row .mbq-chat-value  { grid-area: value; }
+.mbq-chat-panel .mbq-chat-row .mbq-benefit-del { grid-area: remove; justify-self: end; }
+
+/* The custom SVG box only applies to the Custom channel, so it starts hidden. */
+.mbq-chat-panel .mbq-chat-row .mbq-chat-icon {
+    grid-area: icon;
+    display: none;
+}
+
+.mbq-chat-panel .mbq-chat-row.is-custom .mbq-chat-icon {
+    display: block;
+}
+
+.mbq-chat-panel .mbq-chat-row .mbq-chat-icon {
+    flex: none;
+    width: 100%;
+    min-height: 54px;
+    padding: 8px 10px !important;
+    border: 1px solid #d1d5db !important;
+    border-radius: 6px !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* taste-skill-ignore: pasted SVG is literal code */
+    font-size: 0.75rem !important;
+    line-height: 1.45;
+    resize: vertical;
+}
+
+.mbq-chat-panel .mbq-chat-row .mbq-chat-type,
+.mbq-chat-panel .mbq-chat-row .mbq-chat-text,
+.mbq-chat-panel .mbq-chat-row .mbq-chat-value {
+    width: 100%;
+    height: 34px;
+    min-width: 0;
+    padding: 0 9px !important;
+    border: 1px solid #d1d5db !important;
+    border-radius: 6px !important;
+    font-size: 0.8125rem !important;
+    background: #fff;
+}
+
+.mbq-chat-panel .mbq-chat-row .mbq-chat-type {
+    padding-right: 26px !important;
+}
+
+.mbq-chat-panel .mbq-chat-row .mbq-chat-text:focus,
+.mbq-chat-panel .mbq-chat-row .mbq-chat-value:focus,
+.mbq-chat-panel .mbq-chat-row .mbq-chat-type:focus,
+.mbq-chat-panel .mbq-chat-row .mbq-chat-icon:focus {
+    border-color: var(--mbq-primary) !important;
+    box-shadow: 0 0 0 3px rgba(24, 161, 95, 0.18);
+    outline: none;
+}
+
+.mbq-chat-panel .mbq-chat-row .mbq-benefit-del {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    border-radius: 6px;
+}
+
+/* Add-channel: a full-width dashed drop zone, the standard "add row" affordance. */
+.mbq-chat-panel .mbq-btn-add-benefit {
+    display: flex !important;
+    width: 100%;
+    height: 40px;
+    margin-top: 10px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px dashed #cbd5e1 !important;
+    border-radius: 8px !important;
+    background: #fff !important;
+    color: var(--mbq-primary-dark) !important;
+    font-size: 0.8125rem !important;
+    font-weight: 600;
+    box-shadow: none !important;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.mbq-chat-panel .mbq-btn-add-benefit:hover,
+.mbq-chat-panel .mbq-btn-add-benefit:focus-visible {
+    border-color: var(--mbq-primary) !important;
+    background: var(--mbq-primary-soft) !important;
+    color: var(--mbq-primary-dark) !important;
+    outline: none;
+}
+
+.mbq-chat-panel .mbq-btn-add-benefit .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    line-height: 16px;
+}
+
+/* Empty state: one quiet line above the add zone, not a second dashed box. */
+.mbq-chat-panel .mbq-chat-empty {
+    margin: 0 0 10px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--mbq-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.mbq-chat-panel .mbq-chat-empty[hidden] {
+    display: none;
+}
+
+@media (max-width: 960px) {
+    .mbq-chat-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+    .mbq-chat-grid--2,
+    .mbq-chat-grid--3 { grid-template-columns: minmax(0, 1fr); }
+
+    .mbq-chat-panel .mbq-chat-row {
+        grid-template-columns: 20px minmax(0, 1fr) 28px;
+        grid-template-areas:
+            "handle type   remove"
+            "handle text   remove"
+            "handle value  remove"
+            "handle icon   remove";
+    }
+}
+
+/* ==========================================================================
+   CHAT CHANNELS REPEATER
+   ========================================================================== */
+
+.mbq-chat-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+.mbq-chat-row .mbq-chat-type {
+    min-width: 130px;
+    padding: 6px 8px !important;
+    border: 1px solid #d1d5db !important;
+    border-radius: 4px !important;
+    font-size: 0.875rem !important;
+    background: #fff;
+}
+
+.mbq-chat-row .mbq-chat-text {
+    flex: 1 1 160px;
+    min-width: 0;
+    padding: 6px 10px !important;
+    border: 1px solid #d1d5db !important;
+    border-radius: 4px !important;
+    font-size: 0.875rem !important;
+}
+
+.mbq-chat-row .mbq-chat-value {
+    flex: 1 1 160px;
+    min-width: 0;
+    padding: 6px 10px !important;
+    border: 1px solid #d1d5db !important;
+    border-radius: 4px !important;
+    font-size: 0.875rem !important;
+}
+
+.mbq-chat-row .mbq-chat-icon {
+    flex: 1 1 100%;
+    width: 100%;
+    padding: 6px 10px !important;
+    border: 1px solid #d1d5db !important;
+    border-radius: 4px !important;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 0.75rem !important;
+    line-height: 1.4;
+    resize: vertical;
+}

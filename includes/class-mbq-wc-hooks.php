@@ -7,10 +7,248 @@ if (!defined('ABSPATH')) exit;
  * - Facebook (.btn-late01): shown even without bot ID (if setting enabled)
  */
 class MBQ_WC_Hooks {
+    /**
+     * Track which products have already had their buybox rating rendered in this request.
+     *
+     * @var array<int, bool>
+     */
+    private static $rendered_ratings = [];
+
     public static function init() {
+        add_filter('woocommerce_out_of_stock_message', [__CLASS__, 'out_of_stock_message']);
+        add_filter('woocommerce_get_availability_text', [__CLASS__, 'availability_text'], 20, 2);
         add_action('woocommerce_after_add_to_cart_button', [__CLASS__, 'add_buy_now_button'], 10);
+        add_action('woocommerce_after_add_to_cart_form', [__CLASS__, 'render_non_bot_buybox_rating'], 20);
+        add_action('woocommerce_single_product_summary', [__CLASS__, 'render_out_of_stock_buybox_rating'], 35);
         add_shortcode('muahangtrenfb', [__CLASS__, 'render_facebook_shortcode']);
     }
+
+    /** Shared storefront copy; does not change availability or the stock CSS class. */
+    public static function stock_out_of_stock_text() {
+        $text = get_option('mbq_stock_out_of_stock_text', 'Sản phẩm tạm hết hàng.');
+        return is_string($text) && trim($text) !== '' ? $text : 'Sản phẩm tạm hết hàng.';
+    }
+
+    public static function out_of_stock_message($message) {
+        return function_exists('is_product') && is_product()
+            ? self::stock_out_of_stock_text() : $message;
+    }
+
+    public static function availability_text($text, $product) {
+        if (!$product || $product->is_in_stock()) {
+            return $text;
+        }
+        $parent_id = $product->get_parent_id() ?: $product->get_id();
+        $on_product = function_exists('is_product') && is_product()
+            && (int) get_queried_object_id() === (int) $parent_id;
+        // WooCommerce also builds variation availability through its AJAX endpoint.
+        $variation_ajax = isset($_GET['wc-ajax'], $_POST['product_id'])
+            && is_string($_GET['wc-ajax']) && $_GET['wc-ajax'] === 'get_variation'
+            && is_scalar($_POST['product_id']) && absint($_POST['product_id']) === (int) $parent_id;
+        return $on_product || $variation_ajax ? self::stock_out_of_stock_text() : $text;
+    }
+
+    /**
+     * Render win10-cro buybox star rating after cart form for non-bot products (directly above viewing count).
+     */
+    public static function render_non_bot_buybox_rating() {
+        global $product;
+        if (!$product || !is_a($product, 'WC_Product')) {
+            $queried_id = get_queried_object_id();
+            if ($queried_id) {
+                $product = wc_get_product($queried_id);
+            }
+        }
+        if (!$product || !is_a($product, 'WC_Product')) {
+            return;
+        }
+
+        // Variable products already have this rendered inside single_variation_wrap by the theme
+        if ($product->is_type('variable') || $product->is_type('variable-subscription')) {
+            return;
+        }
+
+        $bot_id = get_post_meta($product->get_id(), '_mbq_bot_product_id', true);
+        if (!empty($bot_id)) {
+            return;
+        }
+
+        self::render_buybox_rating_html($product);
+    }
+
+    /**
+     * Render win10-cro buybox star rating when product is out-of-stock (when cart form is not rendered).
+     */
+    public static function render_out_of_stock_buybox_rating() {
+        global $product;
+        if (!$product || !is_a($product, 'WC_Product')) {
+            $queried_id = get_queried_object_id();
+            if ($queried_id) {
+                $product = wc_get_product($queried_id);
+            }
+        }
+        if (!$product || !is_a($product, 'WC_Product')) {
+            return;
+        }
+
+        // If product is simple and in stock, woocommerce_after_add_to_cart_form handles it
+        if ($product->is_in_stock() && !$product->is_type('variable') && !$product->is_type('variable-subscription')) {
+            return;
+        }
+
+        // If already rendered, skip
+        if (!empty(self::$rendered_ratings[$product->get_id()])) {
+            return;
+        }
+
+        self::render_buybox_rating_html($product);
+    }
+
+    /**
+     * Get rating data from WooCommerce or custom review plugins (e.g. BPR).
+     *
+     * @param int             $product_id Product ID.
+     * @param WC_Product|null $product    Product instance.
+     * @return array
+     */
+    public static function get_product_rating_data($product_id, $product = null) {
+        if (!$product && $product_id) {
+            $product = wc_get_product($product_id);
+        }
+
+        $rating_count = 0;
+        $review_count = 0;
+        $average      = 0.0;
+
+        if ($product && is_a($product, 'WC_Product')) {
+            $rating_count = (int) $product->get_rating_count();
+            $review_count = (int) $product->get_review_count();
+            $average      = (float) $product->get_average_rating();
+        }
+
+        // BPR's filtered summary is authoritative, including when it reports
+        // zero reviews. Do not resurrect stale WooCommerce post-meta values
+        // when every historical review for the product has been excluded.
+        if ($product_id && class_exists('BPR_ReviewModel') && is_callable(['BPR_ReviewModel', 'get_summary'])) {
+            $summary = BPR_ReviewModel::get_summary((int) $product_id);
+            $count   = max(0, (int) ($summary['total'] ?? 0));
+            $average = $count > 0 ? max(0.0, (float) ($summary['average'] ?? 0)) : 0.0;
+
+            return [
+                'count'      => $count,
+                'average'    => $average,
+                'has_rating' => ($count > 0 && $average > 0),
+            ];
+        }
+
+        // 1. Fallback to WooCommerce post meta
+        if ($average <= 0 && $product_id) {
+            $meta_avg = get_post_meta($product_id, '_wc_average_rating', true);
+            if ($meta_avg !== '') {
+                $average = (float) $meta_avg;
+            }
+        }
+        if ($review_count <= 0 && $product_id) {
+            $meta_rc = get_post_meta($product_id, '_wc_review_count', true);
+            if ($meta_rc !== '') {
+                $review_count = (int) $meta_rc;
+            }
+        }
+
+        // 2. Fallback to BPR (Binlate Product Reviews) post meta
+        if ($average <= 0 && $product_id) {
+            foreach (['_bpr_rating', '_bpr_average_rating', '_bpr_rating_average', '_bpr_avg_rating', 'bpr_rating_average'] as $k) {
+                $bpr_avg = get_post_meta($product_id, $k, true);
+                if (!empty($bpr_avg)) {
+                    $average = (float) $bpr_avg;
+                    break;
+                }
+            }
+        }
+        if ($review_count <= 0 && $product_id) {
+            foreach (['_bpr_reviews_count', '_bpr_review_count', '_bpr_count', '_bpr_total_reviews', 'bpr_review_count'] as $k) {
+                $bpr_cnt = get_post_meta($product_id, $k, true);
+                if (!empty($bpr_cnt)) {
+                    $review_count = (int) $bpr_cnt;
+                    break;
+                }
+            }
+        }
+
+        // 3. Fallback to BPR database table if exists
+        if (($average <= 0 || $review_count <= 0) && $product_id) {
+            global $wpdb;
+            $bpr_table = $wpdb->prefix . 'bpr_reviews';
+            $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $bpr_table));
+            if ($table_exists === $bpr_table) {
+                $stats = $wpdb->get_row($wpdb->prepare(
+                    "SELECT COUNT(*) as count, AVG(rating) as avg_rating FROM {$bpr_table} WHERE product_id = %d AND status = 'approved'",
+                    $product_id
+                ));
+                if ($stats && $stats->count > 0) {
+                    if ($review_count <= 0) $review_count = (int) $stats->count;
+                    if ($average <= 0) $average = (float) $stats->avg_rating;
+                }
+            }
+        }
+
+        $count = $review_count > 0 ? $review_count : $rating_count;
+        return [
+            'count'      => $count,
+            'average'    => $average,
+            'has_rating' => ($count > 0 && $average > 0),
+        ];
+    }
+
+    /**
+     * Render win10-cro buybox star rating HTML.
+     *
+     * @param WC_Product|null $product Product.
+     */
+    public static function render_buybox_rating_html($product = null) {
+        if (!$product || !is_a($product, 'WC_Product')) {
+            global $product;
+        }
+        if (!$product || !is_a($product, 'WC_Product')) {
+            $queried_id = get_queried_object_id();
+            if ($queried_id) {
+                $product = wc_get_product($queried_id);
+            }
+        }
+        if (!$product || !is_a($product, 'WC_Product')) {
+            return;
+        }
+
+        $pid = $product->get_id();
+        if (!empty(self::$rendered_ratings[$pid])) {
+            return;
+        }
+
+        $stats = self::get_product_rating_data($pid, $product);
+        if (!$stats['has_rating']) {
+            return;
+        }
+
+        self::$rendered_ratings[$pid] = true;
+
+        $average        = $stats['average'];
+        $count          = $stats['count'];
+        $rating_val     = number_format($average, 2, '.', '');
+        $rating_display = number_format($average, 1, '.', '');
+        $percentage     = round(($average / 5) * 100, 1);
+
+        echo '<div class="win10-cro-buybox-rating">';
+        echo '<div class="win10-cro-buybox-rating__stars">';
+        echo '<div class="star-rating" role="img" aria-label="' . esc_attr(sprintf(__('Được xếp hạng %s 5 sao', 'mbq-store'), $rating_val)) . '">';
+        echo '<span style="width:' . esc_attr($percentage) . '%"><strong class="rating">' . esc_html($rating_val) . '</strong> trên 5 dựa trên <span class="rating">' . esc_html($count) . '</span> đánh giá</span>';
+        echo '</div>';
+        echo '</div>';
+        echo '<span class="win10-cro-buybox-rating__average">' . esc_html($rating_display) . '</span>';
+        echo '<a href="#w10-cro-reviews" class="win10-cro-buybox-rating__count">(' . esc_html($count) . ' ' . esc_html__('đánh giá', 'mbq-store') . ')</a>';
+        echo '</div>';
+    }
+
+
 
     public static function render_facebook_shortcode() {
         ob_start();
@@ -249,7 +487,10 @@ class MBQ_WC_Hooks {
 
             function mbqEnsureHideCart() {
                 if (!jQuery('#mbq-hide-cart').length) {
-                    jQuery('head').append('<style id=\"mbq-hide-cart\">.single_add_to_cart_button { display: none !important; }</style>');
+                    var st = document.createElement('style');
+                    st.id = 'mbq-hide-cart';
+                    st.textContent = '.single_add_to_cart_button { display: none !important; }';
+                    document.head.appendChild(st);
                 }
             }
 
@@ -289,7 +530,7 @@ class MBQ_WC_Hooks {
                 mbqEnsureHideCart();
             }
 
-            // Native ATC mode: no bot ID on variation - keep Facebook, hide Đặt hàng + Telegram.
+            /* Native ATC mode: no bot ID on variation - keep Facebook, hide Đặt hàng + Telegram. */
             function mbqShowNativeWithFacebook(sku) {
                 \$form.removeClass('mbq-buybox-oos');
                 \$form.find('.woocommerce-variation-add-to-cart').removeClass('mbq-buybox-oos');
@@ -375,6 +616,9 @@ class MBQ_WC_Hooks {
 
 add_filter('woocommerce_available_variation', function($data, $product, $variation) {
     $bot_id = get_post_meta($variation->get_id(), '_mbq_bot_product_id', true);
+    // Display only an explicitly mapped variation's own warehouse quantity.
+    // The legacy checkout fallback remains available below.
+    $data['mbq_stock_bot_product_id'] = $bot_id ? intval($bot_id) : 0;
     if (!$bot_id) {
         $bot_id = get_post_meta($product->get_id(), '_mbq_bot_product_id', true);
     }
