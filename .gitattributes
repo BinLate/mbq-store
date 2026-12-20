@@ -1,0 +1,9 @@
+# Preserve the deployed plugin bytes, including hash-sensitive Wordfence sources.
+assets/** -text
+includes/** -text
+templates/** -text
+mbq-store.php -text
+uninstall.php -text
+README.md -text
+readme.txt -text
+.htaccess -text

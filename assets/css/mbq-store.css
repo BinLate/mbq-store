@@ -9,9 +9,7 @@
     top: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.65);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+    background-color: rgba(17, 24, 20, 0.56);
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -31,15 +29,17 @@
 .mbq-modal-content {
     background-color: #ffffff;
     width: 100%;
-    max-width: 440px;
+    max-width: 880px;
     position: relative;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
     display: flex;
     flex-direction: column;
-    max-height: 90vh;
+    max-height: calc(100vh - 48px);
+    max-height: calc(100dvh - 48px);
     border-radius: 16px;
-    transform: translateY(20px) scale(0.98);
-    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    overflow: hidden;
+    transform: translateY(8px);
+    transition: transform 180ms ease-out;
 }
 
 .mbq-modal.mbq-modal-active .mbq-modal-content {
@@ -51,20 +51,37 @@
     position: absolute;
     right: 16px;
     top: 16px;
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
+    /* Themes (Flatsome) apply a global min-height to <button>; pin both axes
+       so the circular control stays square. */
+    min-width: 44px;
+    min-height: 44px;
+    max-height: 44px;
+    box-sizing: border-box;
     background: #f1f3f5;
     color: #495057;
-    border-radius: 50%;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 20px;
     font-weight: bold;
     cursor: pointer;
-    line-height: 1;
+    /* SVG icon: kill the font line-box so the glyph centers exactly. */
+    line-height: 0;
     transition: background-color 0.2s, color 0.2s;
     z-index: 10;
+    /* Reset for the <button> element used for keyboard accessibility. */
+    border: 0;
+    padding: 0;
+    font-family: inherit;
+}
+
+.mbq-close svg {
+    display: block;
+    width: 16px;
+    height: 16px;
 }
 
 .mbq-close:hover {
@@ -72,47 +89,104 @@
     color: #212529;
 }
 
+/* Keep a visible focus ring on dialog controls (WCAG 2.4.7). */
+.mbq-close:focus-visible,
+.mbq-modal button:focus-visible,
+.mbq-modal a:focus-visible,
+.mbq-modal input:focus-visible,
+.mbq-modal select:focus-visible,
+.mbq-modal textarea:focus-visible {
+    outline: 2px solid #1971c2;
+    outline-offset: 2px;
+}
+
+/* Background scroll lock while the checkout dialog is open. */
+body.mbq-modal-open {
+    overflow: hidden;
+}
+
+/* The promo popup is position:fixed with the same z-index as the checkout
+   modal but later in the DOM, so on mobile it paints over the modal and
+   blocks taps on the notice links. Hide it while the dialog is open. */
+body.mbq-modal-open .mbq-promo-popup {
+    display: none !important;
+}
+.mbq-promo-box{margin:16px 0;padding:14px;border:1px solid #d8dee8;border-radius:10px;background:#f8fafc}
+.mbq-promo-box>label:first-child{display:block;margin-bottom:8px;font-weight:600;color:#263244}
+.mbq-promo-fields{display:flex;gap:8px;align-items:stretch}
+.mbq-promo-fields .mbq-input{min-width:0;flex:1}
+.mbq-modal-content .mbq-input{box-sizing:border-box;max-width:100%}
+.mbq-promo-fields .mbq-btn-secondary{min-height:44px;box-sizing:border-box;padding:8px 12px;border:1px solid #c5cedb;border-radius:6px;background:#fff;color:#263244;font:inherit;font-size:13px;cursor:pointer}
+.mbq-promo-fields .mbq-btn-secondary:hover{background:#edf2f8}
+.mbq-promo-fields .mbq-btn-secondary:disabled{opacity:.65;cursor:wait}
+.mbq-promo-email-label{display:block;margin-top:10px;font-size:13px;color:#526174}
+.mbq-promo-status{min-height:1.25em;margin:6px 0 0;font-size:13px;color:#526174}
+.mbq-promo-status.is-success{color:#176b3a}
+.mbq-promo-status.is-error{color:#a12622}
+.mbq-promo-fields button:focus-visible,.mbq-promo-box input:focus-visible{outline:3px solid #1d6fd8;outline-offset:2px}
+@media(max-width:480px){.mbq-promo-fields{align-items:stretch}.mbq-promo-fields button{white-space:nowrap;padding-inline:12px}}
+
 /* Modal Header */
 .mbq-modal-header {
-    padding: 24px 24px 16px;
+    padding: 24px 80px 20px 24px;
     border-bottom: 1px solid #f1f3f5;
+    flex: 0 0 auto;
 }
 
 .mbq-modal-header h2 {
-    margin: 0 0 16px 0;
+    margin: 0;
     color: #212529;
     font-size: 20px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
 }
 
+/* One continuous content region: summary and active step never scroll separately. */
+.mbq-checkout-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+    gap: 32px;
+    padding: 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    min-height: 0;
+    scrollbar-width: thin;
+    scrollbar-color: #a8b3ad transparent;
+    -webkit-overflow-scrolling: touch;
+}
+
+.mbq-checkout-layout::-webkit-scrollbar { width: 6px; }
+.mbq-checkout-layout::-webkit-scrollbar-thumb { background: #a8b3ad; border-radius: 4px; }
+.mbq-modal-summary { min-width: 0; }
+
 .mbq-product-summary {
-    background: #f8f9fa;
-    border-radius: 8px;
-    padding: 16px;
+    padding: 0;
 }
 
 .mbq-summary-item {
-    margin: 0 0 12px 0;
+    margin: 0 0 24px;
     font-size: 14px;
-    color: #868e96;
+    color: #52605a;
 }
 
 .mbq-summary-item strong {
     color: #212529;
     display: block;
-    margin-top: 6px;
-    font-size: 16px;
+    margin-top: 8px;
+    font-size: 18px;
+    font-weight: 600;
     line-height: 1.4;
+    overflow-wrap: anywhere;
 }
 
 .mbq-summary-row {
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+    gap: 18px;
     align-items: center;
-    padding-top: 12px;
-    border-top: 1px dashed #dee2e6;
+    padding-top: 16px;
+    border-top: 1px solid #e1e6e3;
 }
 
 .mbq-summary-qty,
@@ -122,25 +196,294 @@
     color: #495057;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 10px;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    width: 100%;
+    font-variant-numeric: tabular-nums;
 }
 
 .mbq-summary-qty strong {
     color: #212529;
     font-size: 16px;
+    min-width: 24px;
+    text-align: center;
+}
+
+.mbq-summary-total {
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: nowrap;
+    width: 100%;
+}
+
+.mbq-summary-total > :first-child {
+    white-space: nowrap;
 }
 
 .mbq-price-highlight {
-    color: #e03131;
-    font-size: 18px;
-    font-weight: 700;
+    color: #0a5c36;
+    font-size: 24px;
+    font-weight: 600;
 }
 
 /* Modal Body */
 .mbq-modal-body {
-    padding: 24px;
-    overflow-y: auto;
+    padding: 0;
+    min-width: 0;
+    overflow: visible;
+    grid-column: 2;
+    grid-row: 1;
+}
+
+/* Out-of-stock notice shown in place of the login form. */
+.mbq-oos-notice {
+    display: none;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #1f2937;
+    white-space: normal;
+    word-break: break-word;
+    /* Long admin-authored notices share the checkout's single scroll region. */
+    overflow: visible;
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 0;
     -webkit-overflow-scrolling: touch;
+}
+
+.mbq-oos-notice a {
+    color: #0b6fa4;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.mbq-oos-notice a:hover,
+.mbq-oos-notice a:focus {
+    color: #095c8a;
+}
+
+/* --------------------------------------------------------------------------
+   Out-of-stock card
+   The PHP side re-lays-out the admin-editable notice into this structure.
+   -------------------------------------------------------------------------- */
+.mbq-oos-card {
+    --mbq-oos-accent: #0f7a47;
+    --mbq-oos-accent-dark: #0a5c36;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Header: rounded badge + title */
+.mbq-oos-card__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.mbq-oos-card__badge {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #fef3c7, #fde68a);
+    box-shadow: 0 4px 10px -4px rgba(217, 119, 6, .5);
+}
+
+.mbq-oos-card__title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: .3px;
+    color: #111827;
+    line-height: 1.3;
+}
+
+/* Product chip */
+.mbq-oos-card__product {
+    position: relative;
+    padding: 12px 14px 12px 16px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #334155;
+    line-height: 1.5;
+}
+
+.mbq-oos-card__product::before {
+    content: none;
+}
+
+/* Body paragraphs */
+.mbq-oos-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: #475569;
+    font-size: 1.1em;
+}
+
+.mbq-oos-card__body p {
+    margin: 0;
+}
+
+/* Support buttons */
+.mbq-oos-card__support {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.mbq-oos-card__support-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: #94a3b8;
+}
+
+.mbq-oos-card__btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+    text-decoration: none !important;
+    color: #1e293b !important;
+    font-weight: 600;
+    font-size: 14px;
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.mbq-oos-card__btn:hover,
+.mbq-oos-card__btn:focus {
+    border-color: var(--mbq-oos-accent);
+    box-shadow: 0 6px 16px -6px rgba(15, 122, 71, .45);
+    transform: translateY(-1px);
+    color: #1e293b !important;
+}
+
+.mbq-oos-card__btn-ico {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    border-radius: 10px;
+    background: #f1f5f9;
+}
+
+.mbq-oos-card__btn-label {
+    flex: 1 1 auto;
+}
+
+.mbq-oos-card__btn-arrow {
+    flex: 0 0 auto;
+    color: var(--mbq-oos-accent);
+    font-weight: 700;
+    transition: transform .18s ease;
+}
+
+.mbq-oos-card__btn:hover .mbq-oos-card__btn-arrow,
+.mbq-oos-card__btn:focus .mbq-oos-card__btn-arrow {
+    transform: translateX(3px);
+}
+
+/* Footer note */
+.mbq-oos-card__foot {
+    padding-top: 4px;
+    font-size: 13px;
+    color: #64748b;
+    text-align: center;
+    line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+    .mbq-oos-card__title {
+        font-size: 15px;
+    }
+
+    .mbq-oos-card__btn {
+        min-height: 48px;
+    }
+}
+
+/* Buy button while the stock pre-check is running (stays clickable so a new
+   click can supersede the in-flight check). No opacity change: dimming pushed
+   the white-on-green label to 4.05:1, under the WCAG AA 4.5:1 threshold. */
+.mbq-buy-now-btn.mbq-stock-checking {
+    cursor: progress;
+}
+
+.mbq-buy-now-btn.mbq-stock-checking::before,
+.w10-cro-sticky-bar__cart.mbq-stock-checking::before,
+[data-w10-cro-trigger="cart"].mbq-stock-checking::before {
+    content: "";
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    margin-inline-end: 0.5em;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    vertical-align: -0.1em;
+    animation: mbq-stock-spin 700ms linear infinite;
+}
+
+/* The sticky purchase control has a fixed width. Keep its busy label compact
+   so the spinner and text fit at narrow mobile widths without resizing it. */
+.w10-cro-sticky-bar__cart.mbq-stock-checking,
+[data-w10-cro-trigger="cart"].mbq-stock-checking {
+    padding-inline: 6px !important;
+    font-size: 13px !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+.w10-cro-sticky-bar__cart.mbq-stock-checking::before,
+[data-w10-cro-trigger="cart"].mbq-stock-checking::before {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 12px;
+    margin-inline-end: 4px;
+    vertical-align: -0.1em;
+}
+
+.mbq-stock-checking[aria-disabled="true"] {
+    cursor: progress;
+    white-space: nowrap;
+}
+
+.mbq-stock-check-unavailable {
+    display: block;
+    margin-top: 8px;
+    color: #5b6470;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+@keyframes mbq-stock-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mbq-buy-now-btn.mbq-stock-checking::before,
+    .w10-cro-sticky-bar__cart.mbq-stock-checking::before,
+    [data-w10-cro-trigger="cart"].mbq-stock-checking::before {
+        animation: none;
+    }
 }
 
 /* Tabs */
@@ -159,7 +502,7 @@
     outline: none;
     cursor: pointer;
     padding: 10px 16px;
-    transition: all 0.2s ease;
+    transition: color 160ms ease, background-color 160ms ease;
     font-size: 14px;
     font-weight: 600;
     color: #495057;
@@ -172,7 +515,7 @@
 
 .mbq-tab-link.active {
     background: #ffffff;
-    color: #339af0;
+    color: #0a5c36;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
@@ -200,6 +543,8 @@
 }
 
 .mbq-toggle-password {
+    appearance: none;
+    -webkit-appearance: none;
     position: absolute;
     right: 12px;
     top: 35%;
@@ -210,12 +555,23 @@
     align-items: center;
     justify-content: center;
     padding: 5px;
+    min-width: 32px;
+    min-height: 32px;
+    border: 0;
+    background: transparent;
+    font: inherit;
     z-index: 2;
     transition: color 0.2s;
 }
 
 .mbq-toggle-password:hover {
     color: #339af0;
+}
+
+.mbq-toggle-password:focus-visible {
+    color: #1971c2;
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
 }
 
 .mbq-input {
@@ -244,28 +600,32 @@
 }
 
 .mbq-btn-primary {
-    background: linear-gradient(135deg, #e03131, #c92a2a);
+    background: #0f7a47;
     color: white;
     padding: 1rem;
     border-radius: 10px;
     border: none;
     cursor: pointer;
     font-size: 16px;
-    font-weight: 900;
-    text-transform: uppercase;
+    font-weight: 700;
+    text-transform: none;
     width: 100%;
-    transition: transform 0.1s, box-shadow 0.2s;
-    box-shadow: 0 4px 10px rgba(224, 49, 49, 0.2);
+    transition: background-color 160ms ease;
+    box-shadow: none;
 }
 
 .mbq-btn-primary:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 15px rgba(224, 49, 49, 0.3);
+    background: #0a5c36;
 }
 
 .mbq-btn-primary:active {
-    transform: translateY(1px);
-    box-shadow: 0 2px 5px rgba(224, 49, 49, 0.2);
+    background: #08482b;
+}
+
+.mbq-modal button:focus-visible,
+.mbq-modal a:focus-visible {
+    outline: 3px solid #0a5c36;
+    outline-offset: 3px;
 }
 
 .mbq-btn-primary:disabled {
@@ -277,7 +637,7 @@
 
 .mbq-lost-password {
     font-size: 13px;
-    color: #339af0;
+    color: #0a5c36;
     text-decoration: none;
     text-align: center;
     display: block;
@@ -293,11 +653,10 @@
     padding: 8px 12px;
     font-size: 15px;
     font-weight: 700;
-    color: #c92a2a;
+    color: #0a5c36;
     letter-spacing: 0.02em;
-    background: #fff5f5;
-    border-left: 4px solid #e03131;
-    border-radius: 0 6px 6px 0;
+    background: #edf6f0;
+    border-radius: 6px;
     line-height: 1.4;
 }
 
@@ -363,7 +722,7 @@
 }
 
 .mbq-error .btn-facebook-fallback {
-    background: #1877f2;
+    background: #0d65d9;
 }
 
 .mbq-error .btn-telegram-fallback {
@@ -549,7 +908,32 @@
     background: #fff5f5;
 }
 
-/* Mobile Responsiveness (Bottom Sheet Style) */
+/* Stack the same reading order on narrow screens; never create a second scroller. */
+@media screen and (max-width: 767px) {
+    .mbq-modal-content {
+        width: calc(100% - 32px);
+        max-width: 560px;
+    }
+
+    .mbq-checkout-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+        padding: 20px;
+    }
+
+    .mbq-modal-body,
+    .mbq-oos-notice {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .mbq-summary-item { margin-bottom: 12px; }
+    .mbq-summary-item strong { font-size: 16px; margin-top: 4px; }
+    .mbq-summary-row { grid-template-columns: auto auto; gap: 16px; padding-top: 12px; }
+    .mbq-summary-total { justify-content: flex-end; }
+    .mbq-price-highlight { font-size: 20px; }
+}
+
 @media screen and (max-width: 480px) {
     .mbq-modal {
         align-items: flex-end;
@@ -557,8 +941,11 @@
     }
 
     .mbq-modal-content {
+        width: 100%;
         max-width: 100%;
-        border-radius: 20px 20px 0 0;
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - 16px);
+        border-radius: 16px 16px 0 0;
         margin: 0;
         transform: translateY(100%);
     }
@@ -568,11 +955,11 @@
     }
 
     .mbq-modal-header {
-        padding: 20px 20px 12px;
+        padding: 20px 72px 16px 20px;
     }
 
-    .mbq-modal-body {
-        padding: 20px;
+    .mbq-checkout-layout {
+        padding: 16px 20px;
         padding-bottom: max(20px, env(safe-area-inset-bottom));
     }
 
@@ -580,6 +967,13 @@
         top: 12px;
         right: 12px;
         background: transparent;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #mbq-checkout-modal, #mbq-checkout-modal .mbq-modal-content {
+        transition: none;
+        transform: none;
     }
 }
 
@@ -813,20 +1207,19 @@ form.cart:not(.variations_form)>a.btn-late01 {
 }
 
 /* Định nghĩa màu sắc Telegram cho class .btn-late02 */
+/* Telegram blue darkened: white on #229ED9 was 3.02:1 (WCAG AA fail); 5.49:1 now. */
 .btn-late02.mbq-buy-telegram-btn {
-    background-color: #229ED9 !important;
-    /* Telegram Blue */
+    background-color: #0b6fa4 !important;
     color: #ffffff !important;
-    /* Chữ trắng */
-    border: 1px solid #229ED9 !important;
-    box-shadow: 0 4px 15px rgba(34, 158, 217, 0.3) !important;
+    border: 1px solid #0b6fa4 !important;
+    box-shadow: 0 4px 15px rgba(11, 111, 164, 0.3) !important;
     transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
 .btn-late02.mbq-buy-telegram-btn:hover {
     background-color: #ffffff !important;
-    color: #229ED9 !important;
-    border-color: #229ED9 !important;
+    color: #0b6fa4 !important;
+    border-color: #0b6fa4 !important;
 }
 
 /* Facebook buybox CTA — parity with Win10 theme btn-late01 */
@@ -839,9 +1232,9 @@ form.cart a.btn-late01.mbq-buy-facebook-btn,
     justify-content: center;
     width: 100%;
     max-width: 100%;
-    background-color: #1877f2 !important;
-    background-image: linear-gradient(135deg, #1877f2 0%, #0d65d9 100%) !important;
-    border: 1px solid #1877f2 !important;
+    background-color: #0d65d9 !important;
+    background-image: linear-gradient(135deg, #0d65d9 0%, #0d65d9 100%) !important;
+    border: 1px solid #0d65d9 !important;
     color: #fff !important;
     font-size: 0.875rem;
     font-weight: 700;
@@ -854,8 +1247,8 @@ form.cart a.btn-late01.mbq-buy-facebook-btn:hover,
 .woocommerce-variation-add-to-cart>a.btn-late01.mbq-buy-facebook-btn:hover {
     background-color: #fff !important;
     background-image: none !important;
-    color: #1877f2 !important;
-    border-color: #1877f2 !important;
+    color: #0d65d9 !important;
+    border-color: #0d65d9 !important;
 }
 
 /* Buybox state: hide qty + CTAs when OOS (beats Win10 CRO display:!important) */
@@ -2020,10 +2413,10 @@ form.cart.mbq-buybox-oos button.single_add_to_cart_button,
             font-size: 15px !important;
             font-weight: 600 !important;
             text-decoration: none !important;
-            background-color: #1877F2 !important;
+            background-color: #0d65d9 !important;
             /* Facebook Blue */
             color: #ffffff !important;
-            border: 1px solid #1877F2 !important;
+            border: 1px solid #0d65d9 !important;
             box-shadow: 0 4px 15px rgba(24, 119, 242, 0.2) !important;
             transition: background-color 0.2s, border-color 0.2s;
         }
@@ -2251,4 +2644,127 @@ form.cart.mbq-buybox-oos button.single_add_to_cart_button,
 .mbq-btn-secondary-confirm:hover {
     background: #e9ecef;
     color: #212529;
+}
+/* ==========================================================================
+   PRODUCT REVIEWS & RATINGS (BPR & BUYBOX RATING) STYLE OVERRIDES
+   ========================================================================== */
+
+.win10-cro-buybox-rating {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    line-height: 1.4;
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+.win10-cro-buybox-rating .star-rating {
+    font-size: 14px;
+    line-height: 1;
+    margin: 0;
+}
+
+.win10-cro-buybox-rating__average {
+    font-weight: 700;
+    color: #111827;
+}
+
+.win10-cro-buybox-rating__count {
+    color: #6b7280;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.win10-cro-buybox-rating__count:hover {
+    color: #2563eb;
+    text-decoration: underline;
+}
+
+.bpr-item__content {
+    font-weight: 400 !important;
+    line-height: 1.6;
+}
+
+.bpr-item__content p,
+.bpr-item__content span,
+.bpr-item__content div,
+.bpr-item__content > * {
+    font-weight: 400 !important;
+}
+#mbq-checkout-modal .mbq-summary-qty {
+    justify-content: space-between;
+    gap: 12px;
+}
+
+#mbq-checkout-modal .mbq-quantity-label {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+#mbq-checkout-modal .mbq-quantity-control {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    height: 46px;
+    box-sizing: border-box;
+    border: 1px solid #d8dfdb;
+    border-radius: 10px;
+    background: #f7f9f8;
+}
+
+#mbq-checkout-modal .mbq-quantity-button {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    box-shadow: none;
+    color: #273c31;
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0;
+    text-transform: none;
+    cursor: pointer;
+    opacity: 1;
+}
+
+#mbq-checkout-modal .mbq-quantity-value {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    min-width: 36px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    color: #212529;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+#mbq-checkout-modal .mbq-quantity-button:hover:not(:disabled) { background: #e8efeb; }
+#mbq-checkout-modal .mbq-quantity-button:active:not(:disabled) { background: #dce8e1; }
+#mbq-checkout-modal .mbq-quantity-button:disabled { color: #9ca8a1; cursor: not-allowed; }
+#mbq-checkout-modal .mbq-quantity-button:focus-visible { outline: 2px solid #0a5c36; outline-offset: 2px; }
+
+@media (max-width: 640px) {
+    .mbq-summary-row { gap: 16px; }
+    .mbq-summary-qty { align-items: center; gap: 8px; }
+    .mbq-summary-total { gap: 12px; }
 }

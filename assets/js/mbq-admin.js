@@ -266,9 +266,322 @@
         });
     }
 
+    /* ==========================================================================
+       POPUP BENEFITS REPEATER & LIVE PREVIEW
+       ========================================================================== */
+
+    function initMbqPopupSettings() {
+        var repeater = document.getElementById('mbqBenefitsRepeater');
+        var hiddenInput = document.getElementById('mbq_popup_benefits');
+        var list = document.getElementById('mbqBenefitsList');
+        var addBtn = document.getElementById('mbqAddBenefitBtn');
+
+        // Live preview elements
+        var preview = document.getElementById('mbqPopupPreview');
+        var previewIcon = document.getElementById('previewIcon');
+        var previewTitle = document.getElementById('previewTitle');
+        var previewDesc = document.getElementById('previewDesc');
+        var previewBenefits = document.getElementById('previewBenefits');
+        var previewCta = document.getElementById('previewCta');
+        var mockupWrapper = document.querySelector('.mbq-preview-mockup-wrapper');
+
+        // Inputs
+        var inputIcon = document.getElementById('mbq_popup_icon');
+        var inputTitle = document.getElementById('mbq_popup_title');
+        var inputDesc = document.getElementById('mbq_popup_desc');
+        var inputBtnText = document.getElementById('mbq_popup_btn_text');
+        var inputMaxWidth = document.getElementById('mbq_popup_max_width');
+
+        function updatePreview() {
+            if (!preview) return;
+
+            if (previewIcon && inputIcon) {
+                previewIcon.textContent = inputIcon.value.trim() || '🎁';
+            }
+            if (previewTitle && inputTitle) {
+                previewTitle.textContent = inputTitle.value.trim() || 'Mua hàng qua Telegram Bot';
+            }
+            if (previewDesc && inputDesc) {
+                var desc = inputDesc.value.trim();
+                previewDesc.textContent = desc;
+                previewDesc.style.display = desc ? 'block' : 'none';
+            }
+            if (previewCta && inputBtnText) {
+                previewCta.textContent = inputBtnText.value.trim() || 'Mua qua Telegram';
+            }
+
+            if (mockupWrapper && inputMaxWidth && mockupWrapper.classList.contains('device-desktop')) {
+                var mw = parseInt(inputMaxWidth.value, 10);
+                if (mw >= 280 && mw <= 520) {
+                    mockupWrapper.style.maxWidth = mw + 'px';
+                } else {
+                    mockupWrapper.style.maxWidth = '360px';
+                }
+            }
+
+            if (previewBenefits && list) {
+                var rows = list.querySelectorAll('.mbq-benefit-row');
+                var html = '';
+                rows.forEach(function (row) {
+                    var iconEl = row.querySelector('.mbq-benefit-icon');
+                    var textEl = row.querySelector('.mbq-benefit-text');
+                    var icon = (iconEl && iconEl.value.trim()) || '✓';
+                    var text = (textEl && textEl.value.trim()) || '';
+                    if (text) {
+                        html += '<li><span class="benefit-ico">' + escapeHtml(icon) + '</span> <span>' + escapeHtml(text) + '</span></li>';
+                    }
+                });
+                previewBenefits.innerHTML = html;
+            }
+        }
+
+        function escapeHtml(str) {
+            var div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function syncBenefitsToHidden() {
+            if (!list || !hiddenInput) return;
+            var rows = list.querySelectorAll('.mbq-benefit-row');
+            var items = [];
+            rows.forEach(function (row) {
+                var iconEl = row.querySelector('.mbq-benefit-icon');
+                var textEl = row.querySelector('.mbq-benefit-text');
+                var text = (textEl && textEl.value.trim()) || '';
+                if (text) {
+                    items.push({
+                        icon: (iconEl && iconEl.value.trim()) || '✓',
+                        text: text
+                    });
+                }
+            });
+            hiddenInput.value = JSON.stringify(items);
+            updatePreview();
+        }
+
+        function bindRowEvents(row) {
+            var delBtn = row.querySelector('.mbq-benefit-del');
+            if (delBtn) {
+                delBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    row.remove();
+                    syncBenefitsToHidden();
+                });
+            }
+
+            var inputs = row.querySelectorAll('input');
+            inputs.forEach(function (inp) {
+                inp.addEventListener('input', syncBenefitsToHidden);
+            });
+
+            // HTML5 Drag and Drop reordering
+            row.setAttribute('draggable', 'true');
+            row.addEventListener('dragstart', function (e) {
+                row.classList.add('is-dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', '');
+            });
+
+            row.addEventListener('dragend', function () {
+                row.classList.remove('is-dragging');
+                syncBenefitsToHidden();
+            });
+
+            row.addEventListener('dragover', function (e) {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                var dragging = list.querySelector('.is-dragging');
+                if (dragging && dragging !== row) {
+                    var rect = row.getBoundingClientRect();
+                    var midY = rect.top + rect.height / 2;
+                    if (e.clientY < midY) {
+                        list.insertBefore(dragging, row);
+                    } else {
+                        list.insertBefore(dragging, row.nextSibling);
+                    }
+                }
+            });
+        }
+
+        if (list) {
+            list.querySelectorAll('.mbq-benefit-row').forEach(bindRowEvents);
+        }
+
+        if (addBtn && list) {
+            addBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                var newRow = document.createElement('div');
+                newRow.className = 'mbq-benefit-row';
+                newRow.innerHTML =
+                    '<span class="mbq-benefit-handle" title="Kéo để sắp xếp">☰</span>' +
+                    '<input type="text" class="mbq-benefit-icon" value="✓" placeholder="Icon" maxlength="8" />' +
+                    '<input type="text" class="mbq-benefit-text" value="" placeholder="Nội dung ưu đãi mới..." />' +
+                    '<button type="button" class="mbq-benefit-del" title="Xóa ưu đãi">&times;</button>';
+                list.appendChild(newRow);
+                bindRowEvents(newRow);
+                var newText = newRow.querySelector('.mbq-benefit-text');
+                if (newText) newText.focus();
+                syncBenefitsToHidden();
+            });
+        }
+
+        // Live inputs listener
+        [inputIcon, inputTitle, inputDesc, inputBtnText, inputMaxWidth].forEach(function (el) {
+            if (el) {
+                el.addEventListener('input', updatePreview);
+            }
+        });
+
+        // Device Switcher
+        var deviceBtns = document.querySelectorAll('.mbq-device-btn');
+        deviceBtns.forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                deviceBtns.forEach(function (b) { b.classList.remove('is-active'); });
+                btn.classList.add('is-active');
+                var device = btn.getAttribute('data-device');
+                if (mockupWrapper) {
+                    mockupWrapper.classList.remove('device-desktop', 'device-mobile');
+                    mockupWrapper.classList.add('device-' + device);
+                    if (device === 'desktop') {
+                        var mw = parseInt(inputMaxWidth ? inputMaxWidth.value : '360', 10) || 360;
+                        mockupWrapper.style.maxWidth = mw + 'px';
+                    } else {
+                        mockupWrapper.style.maxWidth = '300px';
+                    }
+                }
+            });
+        });
+
+        updatePreview();
+    }
+
+    /* ==========================================================================
+       CHAT CHANNELS REPEATER
+       ========================================================================== */
+
+    function initMbqChatSettings() {
+        var repeater = document.getElementById('mbqChatRepeater');
+        var list = document.getElementById('mbqChatList');
+        var hiddenInput = document.getElementById('mbq_chat_buttons');
+        var addBtn = document.getElementById('mbqAddChatBtn');
+        var emptyMsg = document.getElementById('mbqChatEmpty');
+        if (!repeater || !list || !hiddenInput) return;
+
+        function refreshEmptyState() {
+            if (!emptyMsg) return;
+            emptyMsg.hidden = list.querySelectorAll('.mbq-chat-row').length > 0;
+        }
+
+        // The SVG box only means something for the Custom channel.
+        function syncRowMode(row) {
+            var typeEl = row.querySelector('.mbq-chat-type');
+            row.classList.toggle('is-custom', !!typeEl && typeEl.value === 'custom');
+        }
+
+        function syncToHidden() {
+            var rows = list.querySelectorAll('.mbq-chat-row');
+            var items = [];
+            rows.forEach(function (row) {
+                var typeEl = row.querySelector('.mbq-chat-type');
+                var textEl = row.querySelector('.mbq-chat-text');
+                var valueEl = row.querySelector('.mbq-chat-value');
+                var iconEl = row.querySelector('.mbq-chat-icon');
+                var value = (valueEl && valueEl.value.trim()) || '';
+                if (!value) return;
+                var type = (typeEl && typeEl.value) || 'custom';
+                items.push({
+                    type: type,
+                    text: (textEl && textEl.value.trim()) || '',
+                    value: value,
+                    icon: type === 'custom' && iconEl ? iconEl.value : ''
+                });
+            });
+            hiddenInput.value = JSON.stringify(items);
+            refreshEmptyState();
+        }
+
+        function bindRow(row) {
+            var delBtn = row.querySelector('.mbq-benefit-del');
+            if (delBtn) {
+                delBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    row.remove();
+                    syncToHidden();
+                });
+            }
+
+            syncRowMode(row);
+
+            row.querySelectorAll('input, textarea, select').forEach(function (el) {
+                el.addEventListener('input', syncToHidden);
+                el.addEventListener('change', function () {
+                    syncRowMode(row);
+                    syncToHidden();
+                });
+            });
+
+            row.setAttribute('draggable', 'true');
+            row.addEventListener('dragstart', function (e) {
+                row.classList.add('is-dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', '');
+            });
+            row.addEventListener('dragend', function () {
+                row.classList.remove('is-dragging');
+                syncToHidden();
+            });
+            row.addEventListener('dragover', function (e) {
+                e.preventDefault();
+                var dragging = list.querySelector('.is-dragging');
+                if (dragging && dragging !== row) {
+                    var rect = row.getBoundingClientRect();
+                    if (e.clientY < rect.top + rect.height / 2) {
+                        list.insertBefore(dragging, row);
+                    } else {
+                        list.insertBefore(dragging, row.nextSibling);
+                    }
+                }
+            });
+        }
+
+        list.querySelectorAll('.mbq-chat-row').forEach(bindRow);
+        refreshEmptyState();
+
+        if (addBtn) {
+            addBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                // Read the channel options from the PHP-rendered template, not
+                // from an existing row: on a fresh install there are no rows,
+                // and copying a row would also propagate a stale option list.
+                var template = document.getElementById('mbqChatTypeTemplate');
+                var optionsHtml = template ? template.innerHTML : '';
+                if (!optionsHtml) return;
+
+                var newRow = document.createElement('div');
+                newRow.className = 'mbq-benefit-row mbq-chat-row';
+                newRow.innerHTML =
+                    '<span class="mbq-benefit-handle" title="Kéo để sắp xếp">☰</span>' +
+                    '<select class="mbq-chat-type">' + optionsHtml + '</select>' +
+                    '<input type="text" class="mbq-chat-text" value="" placeholder="Tên hiển thị (VD: Chat Zalo)" />' +
+                    '<input type="text" class="mbq-chat-value" value="" placeholder="ID / SĐT / Link" />' +
+                    '<textarea class="mbq-chat-icon" rows="2" placeholder="Dán mã SVG icon (chỉ dùng cho Custom)"></textarea>' +
+                    '<button type="button" class="mbq-benefit-del" title="Xóa kênh">&times;</button>';
+                list.appendChild(newRow);
+                bindRow(newRow);
+                var valueInput = newRow.querySelector('.mbq-chat-value');
+                if (valueInput) valueInput.focus();
+                syncToHidden();
+            });
+        }
+    }
+
     function boot() {
         initMbqAdminTabs();
         initMbqEmailEditor();
+        initMbqPopupSettings();
+        initMbqChatSettings();
     }
 
     if (document.readyState === 'loading') {

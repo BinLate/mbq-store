@@ -50,7 +50,6 @@
             margin: 12px 0 0 0;
             padding: 14px 18px;
             border: 1px solid #ffeeba;
-            border-left: 5px solid #ffc107;
             border-radius: 4px;
             background-color: #fff3cd;
             color: #856404;
@@ -66,7 +65,8 @@
         /* Mobile Responsive: Card Layout */
         @media (max-width: 768px) {
             .mbq-purchases-table thead { display: none; }
-            .mbq-purchases-table, .mbq-purchases-table tbody { display: block; width: 100%; }
+            .mbq-purchases-container { overflow-x: visible; }
+            .mbq-purchases-table, .mbq-purchases-table tbody { display: block; width: 100%; min-width: 0; }
             .mbq-purchases-table tr {
                 display: flex; flex-direction: column;
                 background: #fff; border: 1px solid #e2e8f0;
@@ -77,7 +77,8 @@
             .mbq-purchases-table tr:hover { background: #fff; } /* Vô hiệu hóa hover bg trên mobile */
             .mbq-purchases-table td {
                 display: flex; justify-content: space-between; align-items: center;
-                padding: 6px 0; border: none; width: 100%; text-align: right !important;
+                padding: 6px 0; border: none; width: 100%; min-width: 0; text-align: right !important;
+                gap: 12px; overflow-wrap: anywhere;
             }
             .mbq-purchases-table td::before {
                 content: attr(data-title); font-weight: 500; color: #64748b; font-size: 13px;
@@ -90,25 +91,32 @@
             .mbq-purchases-table td[data-title="Ngày mua"] { order: 4; }
             .mbq-purchases-table td[data-title="Trạng thái"] { order: 5; margin-top: 8px; }
             
-            .mbq-product-link { font-size: 16px; }
+            .mbq-product-link { font-size: 16px; overflow-wrap: anywhere; }
+            .mbq-order-link { overflow-wrap: anywhere; }
         }
     </style>
 
     <h2>Sản phẩm đã mua</h2>
 
     <?php 
-    // Chỉ hiển thị các đơn hàng đã giao (DELIVERED)
+    // Account tracks paid orders while fulfilment is pending, but delivery
+    // details remain linked only after the backend reports DELIVERED.
     if (!empty($orders)) {
         $orders = array_filter($orders, function($order) {
-            return isset($order['status']) && $order['status'] === 'DELIVERED';
+            return isset($order['status']) && in_array($order['status'], ['PAID', 'DELIVERED'], true);
         });
     }
     ?>
 
-    <?php if (empty($orders)): ?>
-        <div class="woocommerce-info">Bạn chưa có đơn hàng nào hoặc các đơn hàng chưa được thanh toán thành công.</div>
+    <?php if (!empty($orders_error)): ?>
+        <div class="woocommerce-error" role="alert">
+            <?php echo esc_html($orders_error); ?>
+            <a href="<?php echo esc_url(wc_get_endpoint_url('san-pham-da-mua')); ?>" class="button">Thử lại</a>
+        </div>
+    <?php elseif (empty($orders)): ?>
+        <div class="woocommerce-info">Bạn chưa có đơn hàng đã thanh toán.</div>
     <?php else: ?>
-        <div class="mbq-purchases-hint" role="status">Nhấn vào <strong>MÃ ĐƠN</strong> để vào xem sản phẩm đã mua</div>
+        <div class="mbq-purchases-hint" role="status">Đơn đã giao có thể mở bằng <strong>MÃ ĐƠN</strong>; đơn đang giao sẽ tự cập nhật khi hoàn tất.</div>
         <table class="mbq-purchases-table">
             <thead>
                 <tr>
@@ -136,7 +144,7 @@
                             $bot_username = get_option('mbq_bot_username', 'MuaBanQuyen_bot');
                             $product_link = "https://t.me/" . esc_attr($bot_username) . "?start=product_" . intval($order['product_id']) . "_vi";
                             ?>
-                            <a href="<?php echo esc_url($product_link); ?>" target="_blank" class="mbq-product-link">
+                            <a href="<?php echo esc_url($product_link); ?>" target="_blank" rel="noopener noreferrer" class="mbq-product-link">
                                 <?php echo esc_html($order['product_name']); ?>
                             </a>
                             <?php if ($order['quantity'] > 1): ?>
@@ -153,8 +161,8 @@
                             <?php
                             if ($order['status'] === 'DELIVERED') {
                                 echo '<span class="status-badge status-delivered">✓ Đã giao</span>';
-                            } elseif ($order['status'] === 'PENDING_PAYMENT') {
-                                echo '<span class="status-badge status-pending">⏳ Chờ TT</span>';
+                            } elseif ($order['status'] === 'PAID') {
+                                echo '<span class="status-badge status-pending">⏳ Đang giao hàng</span>';
                             } else {
                                 echo esc_html($order['status']);
                             }

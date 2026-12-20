@@ -4,7 +4,7 @@ Tags: woocommerce, vietqr, telegram, checkout, vnpay
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 3.1.0
+Stable tag: 3.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,9 @@ WP Rocket/LiteSpeed nên **không cache** `/nhan-hang`, `/nhan-hang/(.*)`, `/my-
 
 == Changelog ==
 
+= 3.1.1 =
+* Sửa lỗi nút ĐẶT HÀNG trên thanh dính (sticky bar) của theme Win10 CRO thêm vào giỏ WooCommerce thay vì mở popup đặt hàng cho sản phẩm bot. Plugin bắt sự kiện click ở pha capture (chạy trước handler của theme) và đặt thuộc tính disabled lên nút submit gốc khi sản phẩm đang là sản phẩm bot — KHÔNG còn phụ thuộc vào việc CSS ẩn nút. Sản phẩm không phải bot giữ nguyên luồng thêm vào giỏ.
+
 = 3.1.0 =
 * Resend Delivery hoàn thiện: tra đơn DELIVERED mới nhất theo email và gửi lại link nhận hàng (rate-limit 3 lần/giờ/email).
 * Rate-limit theo IP dùng transient: login 5/15', register 3/giờ, create_order 12/giờ.
@@ -60,6 +63,9 @@ WP Rocket/LiteSpeed nên **không cache** `/nhan-hang`, `/nhan-hang/(.*)`, `/my-
 * My Account Bento Grid, trang chi tiết keys.
 
 == Upgrade Notice ==
+
+= 3.1.1 =
+Hotfix: nút ĐẶT HÀNG trên thanh dính mobile không còn thêm sản phẩm bot vào giỏ WooCommerce. Chỉ JS của plugin thay đổi — nhớ xoá cache WP Rocket sau khi cập nhật để `mbq-popup.js` được tải lại.
 
 = 3.1.0 =
 Bản nâng cấp bảo mật và hoàn thiện Resend Delivery. Sau khi update nên lưu lại cấu hình để activate callback phát hành. Endpoint `san-pham-da-mua` cần một lần flush rewrite (v3.1 tự chạy khi kích hoạt/trong admin).

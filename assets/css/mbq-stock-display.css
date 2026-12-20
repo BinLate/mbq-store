@@ -1,0 +1,88 @@
+.mbq-stock-display {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 0.75rem;
+	margin: 0.5rem 0 0.75rem;
+	font-size: 1rem;
+	line-height: 1.5;
+	font-weight: 700;
+}
+
+.mbq-stock-display__primary {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.mbq-stock-display__ready {
+	margin-inline-start: auto;
+	padding: 0.2rem 0.5rem;
+	border-radius: 0.375rem;
+	background-color: #e7f4ec;
+	color: #0f5735;
+	font-size: 0.875rem;
+	line-height: 1.5;
+	font-weight: 700;
+}
+
+@media (max-width: 375px) {
+	.mbq-stock-display__ready {
+		margin-inline-start: 0;
+	}
+}
+
+.mbq-stock-display[hidden] {
+	display: none;
+}
+
+/* Custom landing forms and plan cards share the storefront stock treatment. */
+.gd-landing .mbq-stock-display,
+.gu-landing .mbq-stock-display,
+.gp-landing .mbq-stock-display {
+	width: 100%;
+	box-sizing: border-box;
+	font-family: inherit;
+	font-size: 0.875rem;
+	gap: 8px 12px;
+}
+
+[data-mbq-rating-anchor]:empty { display: none; }
+[data-mbq-rating-anchor] .win10-cro-buybox-rating { margin: 0; }
+
+.mbq-stock-display svg {
+	width: 1.1rem;
+	height: 1.1rem;
+	flex: 0 0 1.1rem;
+	fill: currentColor;
+}
+
+.mbq-stock-display--available {
+	color: #176b3a;
+}
+
+.mbq-stock-display--low {
+	color: #8a4b08;
+}
+
+.mbq-stock-display--out {
+	color: #a52525;
+}
+
+.mbq-stock-display--unknown,
+.mbq-stock-display--updating {
+	color: #515c55;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.mbq-stock-display--updating svg {
+		animation: mbq-stock-pulse 1.2s ease-in-out infinite alternate;
+	}
+
+	@keyframes mbq-stock-pulse {
+		from { opacity: 0.45; }
+		to { opacity: 1; }
+	}
+}

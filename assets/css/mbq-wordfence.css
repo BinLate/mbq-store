@@ -1,0 +1,40 @@
+/* Presentation only; native Wordfence forms, messages and scripts stay intact. */
+html { background: #f4f7f5; color: #243b2d; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+body { margin: 0; padding: 40px 20px; }
+*, *::before, *::after { box-sizing: border-box; }
+.top-accent { display: none; }
+.container { max-width: 760px; margin: 0 auto; padding: 32px; background: #fff; border-radius: 12px; }
+.mbq-wf-brand { color: #137348; font-size: 20px; font-weight: 700; margin-bottom: 28px; }
+h1 { color: #192f22; font-size: 30px; font-weight: 700; line-height: 1.25; margin: 0 0 20px; overflow-wrap: anywhere; }
+h2.h3 { font-size: 18px; font-weight: 600; margin: 30px 0 12px; }
+p { font-size: 16px; font-weight: 400; margin: 0 0 16px; }
+a { color: #12683f; text-underline-offset: 3px; overflow-wrap: anywhere; }
+a:hover { color: #0d4d2e; }
+hr { border: 0; border-top: 1px solid #dce5df; margin: 24px 0; }
+#unlock-form { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 0; }
+#unlock-email { min-width: 0; width: 100%; max-width: 100%; flex: 1 1 240px; height: 44px; border: 1px solid #738478; border-radius: 6px; padding: 10px 12px; box-shadow: none; font: inherit; font-size: 16px; color: #243b2d; caret-color: #137348; }
+#unlock-email::placeholder { color: #596a5e; }
+#unlock-submit { min-height: 44px; white-space: normal; text-transform: none; font: 600 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #fff; background: #137348; border: 1px solid #137348; border-radius: 6px; padding: 10px 16px; }
+#unlock-submit:hover:not(:disabled) { background: #0d5736; border-color: #0d5736; color: #fff; }
+#unlock-submit:disabled { background: #e8edea; color: #526459; border-color: #d0dbd4; cursor: not-allowed; }
+a:focus-visible, #unlock-email:focus-visible, #unlock-submit:focus-visible { outline: 3px solid #137348; outline-offset: 3px; }
+.block-data { border-top: 1px solid #dce5df; table-layout: fixed; }
+.block-data th, .block-data td { padding: 12px; font-size: 14px; vertical-align: top; overflow-wrap: anywhere; }
+.block-data th { width: 30%; font-weight: 600; }
+.block-data tr:nth-child(odd) th, .block-data tr:nth-child(odd) td { background: #f4f7f5; }
+.block-data th.reason, .block-data td.reason { color: #8b3520; }
+.about, .documentation, .generated { display: none; }
+::selection { background: #cce8d7; color: #192f22; }
+@media (max-width: 600px) {
+    body { padding: 16px 12px; }
+    .container { padding: 24px 18px; }
+    h1 { font-size: 25px; }
+    #unlock-submit { width: 100%; }
+    .block-data th, .block-data td { padding: 10px 8px; }
+}
+
+/* The configured action row replaces the redundant native navigation. */
+.container > ul.mbq-wf-native-links { display: none; }
+.container > .mbq-wf-message { margin: 0 0 24px; padding-bottom: 0; border-bottom: 0; }
+.container .mbq-wf-message__guidance { margin-bottom: 0; }
+.container .mbq-wf-actions { margin: 24px 0 0; }
