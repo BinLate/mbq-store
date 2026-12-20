@@ -1,0 +1,15 @@
+PASS 9.1.1: inspect/apply/reapply/restore/update-restore/native unlock
+PASS 9.2.1: inspect/apply/reapply/restore/update-restore/native unlock
+PASS modified target fails closed
+PASS future version accepted when native hashes match
+PASS changed future template fails closed
+PASS verified cross-version receipt remains recoverable
+PASS locked-out preflight prevents partial apply
+PASS tampered bundled source fails closed
+PASS corrupt receipt refuses restore
+PASS forged hash cannot bless changed PHP tokens
+PASS prepared receipt previous_hash recovery
+PASS direct cross-version restore
+PASS atomic replace refuses version drift
+Assertions: 98
+ALL WORDfENCE FIXTURE TESTS PASSED

@@ -1,0 +1,10 @@
+{
+  "includes/class-mbq-wordfence-override-engine.php": {
+    "before_sha256": "7fa626bdb861f76e83403ffcf19bee1e2705c7ea77f6da8edcd858388335d1d6",
+    "after_sha256": "e092076395e2648885a3997c403b100fbfd100baa33f84ba5434116081f98ac2"
+  },
+  "includes/class-mbq-wordfence-override.php": {
+    "before_sha256": "db6612c0796753017cbb0525c7e791f67a981b858e2736cf807c302c97030ba6",
+    "after_sha256": "26e985dd212aae65189298ecf0f04ce3b8fcca32776265f4dc55db1fb184b0c8"
+  }
+}
