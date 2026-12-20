@@ -37,5 +37,8 @@ patch/tests/docs for deployed3.1.6 rather than an unrelated full plugin import.
 No merge performed. Production verification will be added as documentation.
 
 Security reviewer PASS;98 isolated fixture assertions PASS. Final ChatGPT
-production review pending. Temporary diagnostic scripts/captures on host will
-be removed after retrieval; local verified source remains available for rollback.
+production review pending. Temporary diagnostic scripts/captures on host were removed after retrieval;
+local verified source remains available for rollback.
+
+Patch application was checked in a fresh local before-source fixture with
+core.autocrlf=false; the reconstructed bytes exactly match deployed source.

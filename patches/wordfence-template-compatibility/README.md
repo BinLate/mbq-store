@@ -16,8 +16,8 @@ Check the two input SHA-256 values in `manifest.json` first. From a matching
 MBQ Store 3.1.6 directory, run:
 
 ```sh
-git apply --check /path/to/changes.patch
-git apply /path/to/changes.patch
+git -c core.autocrlf=false apply --check /path/to/changes.patch
+git -c core.autocrlf=false apply /path/to/changes.patch
 php -l includes/class-mbq-wordfence-override-engine.php
 php -l includes/class-mbq-wordfence-override.php
 MBQ_WF_PLUGIN_DIR=/path/to/mbq-store php /path/to/run-tests.php
